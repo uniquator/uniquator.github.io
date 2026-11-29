@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f0" />
+    <meta name="description" content="Hover ID is a new way to prove it's you. Sign in and recover access with contactless biometrics, not your inbox." />
+    <link rel="icon" type="image/png" href="logo.jpg" />
+    <title>Hover ID — Identity that stays with you</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f5f5f0;
+        --ink: #171814;
+        --muted: #73756e;
+        --line: #d9dad2;
+        --green: #c9f36a;
+        --blue: #5146e5;
+        --panel: #e9eae2;
+        --max: 1180px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; }
+      .wrap { margin: 0 auto; max-width: var(--max); padding: 0 34px; }
+      .topbar { align-items: center; display: flex; justify-content: space-between; padding-bottom: 25px; padding-top: 25px; }
+      .brand { align-items: center; display: inline-flex; font-size: 15px; font-weight: 750; gap: 10px; letter-spacing: -.045em; }
+      .brand-mark { display: block; height: 36px; object-fit: contain; width: 36px; }
+      .nav-links { align-items: center; display: flex; gap: 30px; }
+      .nav-links a { color: var(--muted); font-size: 13px; transition: color .2s ease; }
+      .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
+      .nav-links .nav-cta { background: var(--ink); border-radius: 999px; color: white; padding: 12px 17px; }
+      .nav-links .nav-cta:hover, .nav-links .nav-cta:focus-visible { background: var(--blue); }
+      .hero { align-items: center; display: grid; gap: 55px; grid-template-columns: 1.05fr .95fr; min-height: 635px; padding-bottom: 76px; padding-top: 60px; }
+      .eyebrow { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 9px; letter-spacing: .14em; text-transform: uppercase; }
+      .eyebrow::before { background: var(--blue); border-radius: 50%; content: ""; height: 7px; width: 7px; }
+      h1 { font-size: clamp(58px, 7.3vw, 100px); font-weight: 560; letter-spacing: -.085em; line-height: .91; margin: 27px 0 24px; max-width: 650px; }
+      h1 span { color: var(--blue); }
+      .hero-copy { color: var(--muted); font-size: 17px; line-height: 1.65; margin: 0; max-width: 475px; }
+      .hero-copy strong { color: var(--ink); font-weight: 560; }
+      .hero-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 18px; margin-top: 32px; }
+      .button { align-items: center; border: 0; border-radius: 999px; cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 650; gap: 10px; justify-content: center; padding: 15px 20px; transition: background .2s ease, transform .2s ease; }
+      .button:hover { transform: translateY(-2px); }
+      .button-primary { background: var(--ink); color: white; }
+      .button-primary:hover { background: var(--blue); }
+      .button-light { background: white; border: 1px solid var(--line); color: var(--ink); }
+      .button-light:hover { background: var(--green); border-color: var(--green); }
+      .button svg { height: 16px; width: 16px; }
+      .hero-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 11px 0 0 2px; }
+      .visual { align-items: center; aspect-ratio: 1 / .93; background: var(--green); border-radius: 42% 42% 24px 24px; display: flex; justify-content: center; overflow: hidden; position: relative; }
+      .visual::before, .visual::after { border: 1px solid rgba(23, 24, 20, .15); border-radius: 50%; content: ""; height: 79%; left: 10%; position: absolute; top: 10%; width: 79%; }
+      .visual::after { height: 59%; left: 20%; top: 20%; width: 59%; }
+      .visual-label { color: rgba(23, 24, 20, .58); font-size: 10px; letter-spacing: .12em; position: absolute; text-transform: uppercase; }
+      .visual-label.top { left: 26px; top: 26px; }
+      .visual-label.bottom { bottom: 25px; right: 26px; }
+      .face-card { align-items: center; background: var(--paper); border: 1px solid rgba(23, 24, 20, .08); border-radius: 24px; box-shadow: 0 25px 70px rgba(23, 24, 20, .14); display: flex; flex-direction: column; height: min(390px, 75%); justify-content: center; position: relative; width: min(280px, 62%); z-index: 1; }
+      .scan-ring { align-items: center; border: 1px solid rgba(81, 70, 229, .27); border-radius: 50%; display: flex; height: 190px; justify-content: center; position: relative; width: 190px; }
+      .scan-ring::before { animation: pulse 2.4s ease-in-out infinite; border: 1px solid rgba(81, 70, 229, .25); border-radius: 50%; content: ""; inset: 12px; position: absolute; }
+      .face-icon { height: 128px; position: relative; width: 128px; }
+      .scan-line { animation: scan 3.5s ease-in-out infinite; background: var(--blue); border-radius: 2px; height: 2px; left: 15px; opacity: .8; position: absolute; right: 15px; top: 18%; }
+      .verify { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 8px; margin-top: 21px; }
+      .verify-dot { background: var(--green); border: 1px solid var(--line); border-radius: 50%; height: 7px; width: 7px; }
+      @keyframes scan { 0%, 100% { top: 18%; } 50% { top: 82%; } }
+      @keyframes pulse { 50% { opacity: .35; transform: scale(.94); } }
+      .proof-strip { align-items: center; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); padding: 25px 0; }
+      .proof-item { align-items: center; color: var(--muted); display: flex; font-size: 12px; gap: 11px; justify-content: center; }
+      .proof-icon { align-items: center; background: white; border: 1px solid var(--line); border-radius: 50%; color: var(--blue); display: inline-flex; height: 30px; justify-content: center; width: 30px; }
+      .proof-icon svg { height: 15px; width: 15px; }
+      section.content { padding-bottom: 110px; padding-top: 110px; }
+      .section-heading { align-items: end; display: flex; justify-content: space-between; padding-bottom: 27px; }
+      .section-heading h2 { font-size: clamp(38px, 5vw, 64px); font-weight: 540; letter-spacing: -.075em; line-height: .98; margin: 18px 0 0; }
+      .section-heading p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0 0 3px; max-width: 300px; }
+      .steps { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); }
+      .step { border-right: 1px solid var(--line); min-height: 235px; padding: 24px 27px 20px 0; }
+      .step + .step { padding-left: 27px; }
+      .step:last-child { border-right: 0; }
+      .step-number { color: var(--blue); font-size: 11px; letter-spacing: .1em; }
+      .step h3 { font-size: 23px; font-weight: 550; letter-spacing: -.05em; margin: 48px 0 11px; }
+      .step p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; max-width: 290px; }
+      .identity { background: var(--ink); border-radius: 24px; color: white; display: grid; gap: 60px; grid-template-columns: 1fr 1fr; overflow: hidden; padding: 62px; position: relative; }
+      .identity::after { border: 1px solid rgba(201, 243, 106, .25); border-radius: 50%; content: ""; height: 340px; position: absolute; right: -80px; top: -145px; width: 340px; }
+      .identity .eyebrow { color: #b6b8ad; }
+      .identity .eyebrow::before { background: var(--green); }
+      .identity h2 { font-size: clamp(38px, 5vw, 62px); font-weight: 540; letter-spacing: -.075em; line-height: .98; margin: 25px 0 0; max-width: 475px; position: relative; z-index: 1; }
+      .identity h2 span { color: var(--green); }
+      .identity-copy { align-self: end; color: #b6b8ad; font-size: 14px; line-height: 1.75; max-width: 440px; position: relative; z-index: 1; }
+      .identity-copy p { margin: 0 0 15px; }
+      .identity-copy strong { color: white; font-weight: 550; }
+      .use-cases { display: grid; gap: 1px; grid-template-columns: repeat(2, 1fr); }
+      .use-case { background: var(--panel); min-height: 255px; padding: 29px; }
+      .use-case:first-child { border-radius: 16px 0 0 16px; }
+      .use-case:last-child { border-radius: 0 16px 16px 0; }
+      .use-case-icon { color: var(--blue); height: 25px; width: 25px; }
+      .use-case h3 { font-size: 27px; font-weight: 550; letter-spacing: -.06em; margin: 48px 0 10px; }
+      .use-case p { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 0; max-width: 390px; }
+      .download { align-items: center; background: var(--green); border-radius: 24px; display: flex; gap: 40px; justify-content: space-between; padding: 43px 48px; }
+      .download h2 { font-size: clamp(32px, 4vw, 48px); font-weight: 550; letter-spacing: -.07em; margin: 0 0 10px; }
+      .download p { color: rgba(23, 24, 20, .67); font-size: 13px; line-height: 1.6; margin: 0; max-width: 470px; }
+      .download .button { flex: 0 0 auto; }
+      footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 26px 0 34px; }
+      .footer-row { align-items: center; display: flex; justify-content: space-between; }
+      .footer-links { display: flex; gap: 22px; }
+      .footer-links a:hover { color: var(--ink); }
+      a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+      @media (max-width: 760px) {
+        .wrap { padding-left: 22px; padding-right: 22px; }
+        .nav-links { gap: 16px; }
+        .nav-links a:not(.nav-cta) { display: none; }
+        .hero { gap: 42px; grid-template-columns: 1fr; padding-bottom: 60px; padding-top: 48px; }
+        .hero-content { text-align: center; }
+        .hero .eyebrow, .hero-actions { justify-content: center; }
+        .hero-copy { margin: 0 auto; }
+        .hero-note { margin-left: 0; }
+        .visual { margin: 0 auto; max-width: 480px; width: 100%; }
+        .proof-strip { grid-template-columns: 1fr; justify-items: start; padding: 20px 0; }
+        .proof-item { justify-content: start; }
+        section.content { padding-bottom: 78px; padding-top: 78px; }
+        .section-heading { align-items: start; flex-direction: column; gap: 18px; }
+        .steps { grid-template-columns: 1fr; }
+        .step, .step + .step { border-bottom: 1px solid var(--line); border-right: 0; min-height: auto; padding: 22px 0; }
+        .step:last-child { border-bottom: 0; }
+        .step h3 { margin-top: 25px; }
+        .identity { gap: 35px; grid-template-columns: 1fr; padding: 38px 28px; }
+        .identity-copy { align-self: auto; }
+        .download { align-items: flex-start; flex-direction: column; padding: 32px 25px; }
+      }
+      @media (max-width: 480px) {
+        .topbar { padding-bottom: 18px; padding-top: 18px; }
+        .nav-links .nav-cta { font-size: 11px; padding: 10px 12px; }
+        h1 { font-size: clamp(54px, 16vw, 76px); }
+        .hero { padding-top: 36px; }
+        .hero-actions { align-items: stretch; flex-direction: column; }
+        .button { width: 100%; }
+        .visual { border-radius: 38% 38% 20px 20px; }
+        .face-card { height: 75%; }
+        .use-cases { grid-template-columns: 1fr; }
+        .use-case:first-child { border-radius: 14px 14px 0 0; }
+        .use-case:last-child { border-radius: 0 0 14px 14px; }
+        .footer-row { align-items: flex-start; flex-direction: column; gap: 15px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <nav class="topbar" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Hover ID home">
+          <img class="brand-mark" src="logo.jpg" alt="" />
+          Hover ID
+        </a>
+        <div class="nav-links">
+          <a href="#how-it-works">How it works</a>
+          <a href="#use-cases">Use cases</a>
+          <a class="nav-cta" href="#android">Get the app <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <div class="eyebrow">Your identity, beyond the inbox</div>
+          <h1 id="hero-title">You're more than an <span>email address.</span></h1>
+          <p class="hero-copy"><strong>Hover ID is a contactless way to prove it's you.</strong> Use your face or palm to sign in and get back into your accounts—even when your email isn't within reach.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#how-it-works">Discover Hover ID <span aria-hidden="true">↘</span></a>
+            <a class="button button-light" href="#android">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.8 9 6m8-2.2L15 6M5 9h14v8.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9Zm0 0a7 7 0 0 1 14 0M3.5 10v5m17-5v5M9 19.5v2m6-2v2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+              Android app
+            </a>
+          </div>
+          <p class="hero-note">Android download details will be posted here when the app is ready.</p>
+        </div>
+        <div class="visual" aria-label="Illustration of a contactless face verification in progress" role="img">
+          <span class="visual-label top">A different kind of sign-in</span>
+          <div class="face-card" aria-hidden="true">
+            <div class="scan-ring">
+              <svg class="face-icon" viewBox="0 0 128 128" fill="none">
+                <path d="M64 15c-20 0-35 15-35 37v20c0 25 15 42 35 42s35-17 35-42V52c0-22-15-37-35-37Z" stroke="#5146e5" stroke-width="1.5"/>
+                <path d="M45 54v.5m38-.5v.5M48 82c9 8 23 8 32 0" stroke="#171814" stroke-linecap="round" stroke-width="2"/>
+                <path d="M22 39V25a6 6 0 0 1 6-6h14m64 20V25a6 6 0 0 0-6-6H86M22 89v14a6 6 0 0 0 6 6h14m64-20v14a6 6 0 0 1-6 6H86" stroke="#5146e5" stroke-linecap="round" stroke-width="2"/>
+              </svg>
+              <span class="scan-line"></span>
+            </div>
+            <div class="verify"><span class="verify-dot"></span> Verifying it's you</div>
+          </div>
+          <span class="visual-label bottom">No inbox required</span>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="proof-strip" aria-label="Hover ID highlights">
+          <div class="proof-item"><span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></span>Biometric-first identity</div>
+          <div class="proof-item"><span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg></span>Sign in without the email loop</div>
+          <div class="proof-item"><span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M13 5l7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></span>Built for sign-in and recovery</div>
+        </div>
+      </div>
+
+      <section class="content wrap" id="how-it-works">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">A simpler way to prove it's you</div>
+            <h2>Identity that<br />moves with you.</h2>
+          </div>
+          <p>Instead of making your inbox the center of your identity, Hover ID is designed around the person using it.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="step-number">01 / ENROLL</div>
+            <h3>Set up your Hover ID</h3>
+            <p>Create a personal identity and enroll supported biometrics, such as face or palm, through the app.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">02 / VERIFY</div>
+            <h3>Show up as yourself</h3>
+            <p>When a supported service asks you to verify, authenticate with a quick, contactless biometric check.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">03 / RECOVER</div>
+            <h3>Get back in</h3>
+            <p>Use your Hover ID as a recovery route for participating accounts, even if you lose access to your email.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="identity-title">
+        <div class="identity">
+          <div>
+            <div class="eyebrow">One person. One identity.</div>
+            <h2 id="identity-title">Your account should know <span>you</span>—not just your inbox.</h2>
+          </div>
+          <div class="identity-copy">
+            <p><strong>Email is useful, but it shouldn't be the only way to prove who you are.</strong> Hover ID is designed to give supported services another way to authenticate you and help restore access.</p>
+            <p>Think of it as a bridge between your identity and the services you use: a biometric sign-in and recovery option, with the service deciding when to accept it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content wrap" id="use-cases">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">More than a sign-in button</div>
+            <h2>One identity.<br />Two lifelines.</h2>
+          </div>
+          <p>Designed to work alongside the accounts and services you already rely on.</p>
+        </div>
+        <div class="use-cases">
+          <article class="use-case">
+            <svg class="use-case-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 10V7a4 4 0 1 1 8 0v3m-9 0h10a2 2 0 0 1 2 2v7H5v-7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/><path d="M12 14v2" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg>
+            <h3>OAuth &amp; sign-in</h3>
+            <p>Let participating apps and websites offer Hover ID as an authentication option—so getting in can be about you, not just access to your email.</p>
+          </article>
+          <article class="use-case">
+            <svg class="use-case-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10m0-5v5h5m-4 3a8 8 0 0 0 14.8 4L21 14m0 5v-5h-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+            <h3>Account recovery</h3>
+            <p>If email access is lost, use Hover ID as an alternative recovery route with services that support it. Recovery is never automatic or guaranteed across every account.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap content" id="android">
+        <div class="download">
+          <div>
+            <div class="eyebrow">Hover ID for Android</div>
+            <h2>Meet your next sign-in.</h2>
+            <p>The Android app download will be available here once it's ready. Check back soon for the official release.</p>
+          </div>
+          <a class="button button-primary" href="#android" aria-label="Android app download coming soon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.8 9 6m8-2.2L15 6M5 9h14v8.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9Zm0 0a7 7 0 0 1 14 0M3.5 10v5m17-5v5M9 19.5v2m6-2v2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
+            Android app coming soon
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-row">
+        <div>© 2026 Hover ID · A Uniquator project</div>
+        <div class="footer-links">
+          <a href="https://uniquator.github.io/">Uniquator</a>
+          <a href="mailto:hoverid@outlook.com">hoverid@outlook.com</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
