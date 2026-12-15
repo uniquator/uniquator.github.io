@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path=".">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Files - Filenest</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="home.html" aria-label="Filenest Workspace">
+      <img class="brand-mark" src="logo.png" alt="" aria-hidden="true">
+      <span>Filenest</span>
+    </a>
+    <div class="app-actions">
+      <a class="icon-link" href="home.html" title="All Tools" aria-label="All Tools">
+        <span class="material-symbols-rounded" aria-hidden="true">apps</span>
+      </a>
+      <a class="icon-link" href="tools/qr-scanner.html" title="Scan QR" aria-label="Scan QR">
+        <span class="material-symbols-rounded" aria-hidden="true">qr_code_scanner</span>
+      </a>
+      <a class="icon-link" href="settings.html" title="Settings" aria-label="Settings">
+        <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+      </a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode">
+        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="icon-link" href="android/download.html" title="Download Android App" aria-label="Download Android App">
+        <span class="material-symbols-rounded" aria-hidden="true">download</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="home.html" aria-label="Back to workspace" title="Back">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1>My Files</h1>
+          <p>Locally saved outputs in your browser's IndexedDB library</p>
+        </div>
+      </div>
+      <button class="btn btn-secondary" type="button" id="clearLibraryBtn">
+        <span class="material-symbols-rounded" aria-hidden="true">delete_sweep</span>
+        Clear All
+      </button>
+    </div>
+
+    <section class="fn-storage-card" aria-label="Storage Usage">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+        <strong id="storageSummaryText">Calculating storage...</strong>
+        <span id="persistenceBadge" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div class="fn-progress-track">
+        <div class="fn-progress-fill" id="storageProgressFill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);">
+        <span id="storageRemainingText">Remaining budget: --</span>
+        <span id="browserQuotaText"></span>
+      </div>
+      <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">
+        Files stay 100% local in your browser (never uploaded to any server). Clearing browser site data, storage eviction, or switching browsers/devices will make these files unavailable.
+      </p>
+    </section>
+
+    <section class="fn-storage-card" id="persistPromptBanner" hidden style="border-color:#FF9800;background:rgba(255, 152, 0, 0.08);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong>Grant Persistent Storage</strong>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+            Persistent storage is not granted yet. Grant permission so your browser does not evict your saved files when disk space runs low.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="grantPersistBtn">
+          <span class="material-symbols-rounded" aria-hidden="true">verified_user</span>
+          Grant Persistent Storage
+        </button>
+      </div>
+    </section>
+
+    <div class="fn-grid-2" style="margin-bottom:16px;">
+      <div class="fn-search-wrap" style="margin:0;">
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <input type="search" id="librarySearch" class="fn-search-input" placeholder="Search saved files...">
+      </div>
+      <div class="fn-cat-tabs" style="margin:0;align-items:center;" id="libraryFilters">
+        <button class="fn-cat-tab active" type="button" data-filter="ALL">All</button>
+        <button class="fn-cat-tab" type="button" data-filter="PDF">PDF</button>
+        <button class="fn-cat-tab" type="button" data-filter="Image">Images</button>
+        <button class="fn-cat-tab" type="button" data-filter="Other">Other</button>
+      </div>
+    </div>
+
+    <div class="fn-library-grid" id="libraryGrid"></div>
+    <p id="libraryEmpty" hidden style="text-align:center;padding:40px 16px;color:var(--muted);">
+      No saved files yet. Processed outputs from Filenest tools appear here automatically when auto-save is enabled.
+    </p>
+  </main>
+
+  <footer class="footer app-footer">
+    <span>Filenest</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="home.html">Workspace</a>
+      <a href="settings.html">Settings</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="android/download.html">Download App</a>
+    </nav>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+
+      const grid = document.getElementById("libraryGrid");
+      const emptyEl = document.getElementById("libraryEmpty");
+      const searchEl = document.getElementById("librarySearch");
+      const clearBtn = document.getElementById("clearLibraryBtn");
+      const filterBtns = document.querySelectorAll("#libraryFilters .fn-cat-tab");
+
+      let allItems = [];
+      let activeFilter = "ALL";
+      const previewUrls = [];
+
+      function revokePreviews() {
+        while (previewUrls.length) {
+          URL.revokeObjectURL(previewUrls.pop());
+        }
+      }
+
+      async function refreshStats() {
+        const stats = await window.FilenestStorage.getLibraryStats();
+        const used = window.FilenestCore.formatBytes(stats.usedBytes);
+        const budget = window.FilenestCore.formatBytes(stats.budgetBytes);
+        const remaining = window.FilenestCore.formatBytes(stats.remainingBytes);
+        const pct = Math.min(100, (stats.usedBytes / stats.budgetBytes) * 100);
+
+        document.getElementById("storageSummaryText").textContent = `${used} used of ${budget} budget (${stats.count} files)`;
+        document.getElementById("storageRemainingText").textContent = `Remaining Filenest budget: ${remaining}`;
+        document.getElementById("storageProgressFill").style.width = `${pct.toFixed(1)}%`;
+        document.getElementById("persistenceBadge").textContent = stats.persisted ? "Persistent storage granted" : "Standard browser storage";
+        const persistBanner = document.getElementById("persistPromptBanner");
+        if (persistBanner) {
+          persistBanner.hidden = Boolean(stats.persisted);
+        }
+        if (stats.browserQuota) {
+          document.getElementById("browserQuotaText").textContent =
+            `Browser origin quota: ${window.FilenestCore.formatBytes(stats.browserQuota)}`;
+        }
+      }
+
+      function openPreviewModal(item) {
+        const objUrl = URL.createObjectURL(item.blob);
+        const overlay = document.createElement("div");
+        overlay.className = "fn-modal-backdrop";
+        const isImg = (item.type || "").startsWith("image/");
+        const isPdf = (item.type || "").includes("pdf") || item.name.toLowerCase().endsWith(".pdf");
+        let previewHtml = `<p>Preview is not supported for this file type. Use Download to open it.</p>`;
+        if (isImg) {
+          previewHtml = `<img src="${objUrl}" alt="${window.FilenestCore.escapeHtml(item.name)}" style="max-width:100%;max-height:65vh;border-radius:10px;object-fit:contain;">`;
+        } else if (isPdf) {
+          previewHtml = `<iframe src="${objUrl}" title="${window.FilenestCore.escapeHtml(item.name)}" style="width:100%;height:65vh;border:1px solid var(--line);border-radius:10px;"></iframe>`;
+        }
+
+        overlay.innerHTML = `
+          <div class="fn-modal" style="width:min(760px, 100%);" role="dialog" aria-modal="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${window.FilenestCore.escapeHtml(item.name)}</h3>
+              <button type="button" class="icon-link" data-close aria-label="Close preview">
+                <span class="material-symbols-rounded">close</span>
+              </button>
+            </div>
+            <div style="display:grid;place-items:center;">${previewHtml}</div>
+            <div class="fn-modal-actions">
+              <button type="button" class="btn btn-primary" data-dl>Download</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        const close = () => {
+          URL.revokeObjectURL(objUrl);
+          overlay.remove();
+        };
+        overlay.querySelector("[data-close]").addEventListener("click", close);
+        overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+        overlay.querySelector("[data-dl]").addEventListener("click", () => {
+          window.FilenestCore.triggerDownload(item.blob, item.name);
+        });
+      }
+
+      function renderList() {
+        revokePreviews();
+        grid.innerHTML = "";
+        const q = (searchEl.value || "").trim().toLowerCase();
+        const filtered = allItems.filter((item) => {
+          const catOk = activeFilter === "ALL" || item.category === activeFilter;
+          const qOk = !q || item.name.toLowerCase().includes(q) || (item.tool || "").toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        emptyEl.hidden = filtered.length > 0;
+        filtered.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "fn-library-card";
+
+          const preview = document.createElement("div");
+          preview.className = "fn-library-preview";
+          if ((item.type || "").startsWith("image/")) {
+            const img = document.createElement("img");
+            const objUrl = URL.createObjectURL(item.blob);
+            previewUrls.push(objUrl);
+            img.src = objUrl;
+            img.alt = item.name;
+            preview.appendChild(img);
+          } else {
+            const ic = document.createElement("span");
+            ic.className = "material-symbols-rounded";
+            ic.style.fontSize = "44px";
+            ic.textContent = item.category === "PDF" ? "picture_as_pdf" : "draft";
+            preview.appendChild(ic);
+          }
+          card.appendChild(preview);
+
+          const dateStr = new Date(item.createdAt).toLocaleString();
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${window.FilenestCore.escapeHtml(item.name)}</strong>
+            <small style="color:var(--muted);display:block;">${window.FilenestCore.escapeHtml(item.category)} &bull; ${window.FilenestCore.formatBytes(item.size)}</small>
+            <small style="color:var(--muted);display:block;">${window.FilenestCore.escapeHtml(item.tool || "Filenest")} &bull; ${window.FilenestCore.escapeHtml(dateStr)}</small>
+          `;
+          card.appendChild(info);
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "8px";
+          actions.style.flexWrap = "wrap";
+
+          const previewBtn = document.createElement("button");
+          previewBtn.type = "button";
+          previewBtn.className = "btn btn-secondary";
+          previewBtn.style.padding = "8px 12px";
+          previewBtn.textContent = "Preview";
+          previewBtn.addEventListener("click", () => openPreviewModal(item));
+          actions.appendChild(previewBtn);
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn btn-primary";
+          dlBtn.style.padding = "8px 12px";
+          dlBtn.textContent = "Download";
+          dlBtn.addEventListener("click", () => window.FilenestCore.triggerDownload(item.blob, item.name));
+          actions.appendChild(dlBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-link";
+          delBtn.title = "Delete file";
+          delBtn.setAttribute("aria-label", `Delete ${item.name}`);
+          delBtn.innerHTML = `<span class="material-symbols-rounded">delete</span>`;
+          delBtn.addEventListener("click", async () => {
+            await window.FilenestStorage.deleteFile(item.id);
+            await load();
+            window.FilenestCore.toast(`Deleted ${item.name}.`, "info");
+          });
+          actions.appendChild(delBtn);
+
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+      }
+
+      async function load() {
+        allItems = await window.FilenestStorage.listFiles();
+        await refreshStats();
+        renderList();
+      }
+
+      searchEl.addEventListener("input", renderList);
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          renderList();
+        });
+      });
+
+      clearBtn.addEventListener("click", async () => {
+        if (!allItems.length) return;
+        if (!confirm("Delete all locally saved files from My Files?")) return;
+        await window.FilenestStorage.clearAll();
+        await load();
+        window.FilenestCore.toast("Cleared My Files library.", "info");
+      });
+
+      const grantPersistBtn = document.getElementById("grantPersistBtn");
+      if (grantPersistBtn) {
+        grantPersistBtn.addEventListener("click", async () => {
+          const granted = await window.FilenestStorage.requestPersistence();
+          await refreshStats();
+          if (granted) {
+            window.FilenestCore.toast("Persistent storage granted!", "success");
+          } else {
+            window.FilenestCore.toast("Browser declined persistent storage (may require HTTPS or bookmarking).", "info");
+          }
+        });
+      }
+
+      load().catch((err) => window.FilenestCore.toast(err.message, "error"));
+    });
+  </script>
+</body>
+</html>

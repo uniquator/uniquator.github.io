@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF to Image - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+  <script src="../js/pdf-organizer.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>PDF to Image</h1>
+          <p>Convert PDF pages to JPG or PNG images (supports password-protected PDFs)</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#FF5252;"><span class="material-symbols-rounded">perm_media</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept=".pdf,application/pdf">
+        <span class="material-symbols-rounded">upload_file</span>
+        <strong>Drop a PDF here or click to select</strong>
+        <small>Single PDF file</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="imageFormat">Output Format</label>
+          <select id="imageFormat" class="fn-select">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="qualityLevel">Render Quality</label>
+          <select id="qualityLevel" class="fn-select">
+            <option value="3">High (3x scale)</option>
+            <option value="2" selected>Medium (2x scale)</option>
+            <option value="1.2">Low (1.2x scale)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">perm_media</span>
+          Convert to Images
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Converted Images Ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptExtensions: [".pdf"],
+        acceptMimePrefixes: ["application/pdf"],
+        multiple: false
+      });
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const status = document.getElementById("statusText");
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length) {
+          window.FilenestCore.toast("Please select a PDF file.", "error");
+          return;
+        }
+
+        const format = document.getElementById("imageFormat").value;
+        const scale = Number(document.getElementById("qualityLevel").value) || 2;
+        const ext = format === "image/png" ? "png" : "jpg";
+        const baseName = files[0].name.replace(/\.pdf$/i, "");
+
+        try {
+          runBtn.disabled = true;
+          status.textContent = "Loading PDF...";
+          const { doc } = await window.FilenestPdfOrganizer.loadPdfWithPrompt(files[0]);
+          const outputs = [];
+
+          for (let pageNum = 1; pageNum <= doc.numPages; pageNum += 1) {
+            status.textContent = `Rendering page ${pageNum} of ${doc.numPages}...`;
+            const page = await doc.getPage(pageNum);
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+            const blob = await window.FilenestCore.canvasToBlob(canvas, format, 0.92);
+            outputs.push({ name: `${baseName}-page-${pageNum}.${ext}`, blob });
+          }
+
+          await window.FilenestCore.presentOutputs(outputs, { toolName: "PDF to Image" });
+          status.textContent = "Done.";
+        } catch (err) {
+          status.textContent = err.message || "Conversion failed.";
+          window.FilenestCore.toast(status.textContent, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

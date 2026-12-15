@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unlock PDF - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Unlock PDF</h1>
+          <p>Remove password protection from an encrypted PDF using its current password</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#FF5252;"><span class="material-symbols-rounded">lock_open</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept=".pdf,application/pdf">
+        <span class="material-symbols-rounded">upload_file</span>
+        <strong>Drop an encrypted PDF here or click to select</strong>
+        <small>Single PDF file</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="fn-field">
+        <label for="pdfPassword">Current PDF Password</label>
+        <input id="pdfPassword" type="password" class="fn-input" placeholder="Enter current password" required autocomplete="off">
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">lock_open</span>
+          Unlock PDF
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Unlocked PDF Ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptExtensions: [".pdf"],
+        acceptMimePrefixes: ["application/pdf"],
+        multiple: false
+      });
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const status = document.getElementById("statusText");
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length) {
+          window.FilenestCore.toast("Please select a PDF file.", "error");
+          return;
+        }
+        const password = document.getElementById("pdfPassword").value;
+        if (!password) {
+          window.FilenestCore.toast("Please enter the PDF password.", "error");
+          return;
+        }
+
+        try {
+          runBtn.disabled = true;
+          status.textContent = "Decrypting PDF...";
+          const pdfjsLib = await window.FilenestCore.requirePdfJs();
+          const { PDFDocument } = await window.FilenestCore.requirePdfLib();
+          const rawBytes = new Uint8Array(await files[0].arrayBuffer());
+          const pdfDoc = await pdfjsLib.getDocument({ data: rawBytes, password }).promise;
+
+          const unlocked = await PDFDocument.create();
+          for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum += 1) {
+            status.textContent = `Rebuilding unlocked page ${pageNum} of ${pdfDoc.numPages}...`;
+            const page = await pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 2 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+            const blob = await window.FilenestCore.canvasToBlob(canvas, "image/jpeg", 0.94);
+            const jpgBytes = new Uint8Array(await blob.arrayBuffer());
+            const img = await unlocked.embedJpg(jpgBytes);
+            const p = unlocked.addPage([viewport.width / 2, viewport.height / 2]);
+            p.drawImage(img, { x: 0, y: 0, width: viewport.width / 2, height: viewport.height / 2 });
+          }
+
+          const outBytes = await unlocked.save({ useObjectStreams: true });
+          const outName = `${files[0].name.replace(/\.pdf$/i, "")}-unlocked.pdf`;
+          await window.FilenestCore.presentOutputs([{ name: outName, blob: new Blob([outBytes], { type: "application/pdf" }) }], { toolName: "Unlock PDF" });
+          status.textContent = "Done.";
+        } catch (err) {
+          const msg = err && err.name === "PasswordException" ? "Incorrect password." : (err.message || "Failed to unlock PDF.");
+          status.textContent = msg;
+          window.FilenestCore.toast(msg, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

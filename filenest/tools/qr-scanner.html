@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>QR Scanner</h1>
+          <p>Scan QR codes using your camera or by uploading an image</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#673AB7;"><span class="material-symbols-rounded">qr_code_scanner</span></span>
+    </div>
+
+    <div style="display:grid;gap:18px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="startCamBtn">
+          <span class="material-symbols-rounded">videocam</span>
+          Start Camera Scan
+        </button>
+        <button type="button" class="btn btn-secondary" id="stopCamBtn" hidden>
+          <span class="material-symbols-rounded">videocam_off</span>
+          Stop Camera
+        </button>
+      </div>
+
+      <video id="camVideo" playsinline muted hidden style="width:100%;max-height:360px;border-radius:14px;background:#000;object-fit:cover;"></video>
+
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*">
+        <span class="material-symbols-rounded">image_search</span>
+        <strong>Or drop / select a QR image to decode</strong>
+        <small>Supports PNG, JPG, WebP</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="result-panel" id="scanResultPanel" hidden>
+        <div style="min-width:0;flex:1;">
+          <p class="eyebrow">Decoded QR Content</p>
+          <p id="scanResultText" style="word-break:break-word;font-weight:600;margin:6px 0;"></p>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn btn-secondary" id="copyResultBtn">Copy</button>
+          <a class="btn btn-primary" id="openResultLink" target="_blank" rel="noopener noreferrer" hidden>Open Link</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const video = document.getElementById("camVideo");
+      const startBtn = document.getElementById("startCamBtn");
+      const stopBtn = document.getElementById("stopCamBtn");
+      const resultPanel = document.getElementById("scanResultPanel");
+      const resultText = document.getElementById("scanResultText");
+      const openLink = document.getElementById("openResultLink");
+      let stream = null;
+      let rafId = null;
+
+      function showDecoded(text) {
+        resultPanel.hidden = false;
+        resultText.textContent = text;
+        const isUrl = /^https?:\/\/\S+$/i.test(text.trim());
+        openLink.hidden = !isUrl;
+        if (isUrl) openLink.href = text.trim();
+        window.FilenestCore.toast("QR code decoded!", "success");
+      }
+
+      function stopCamera() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+        video.hidden = true;
+        stopBtn.hidden = true;
+        startBtn.hidden = false;
+      }
+
+      startBtn.addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          window.FilenestCore.toast("Camera access is not supported in this browser.", "error");
+          return;
+        }
+        try {
+          const jsQR = await window.FilenestCore.requireJsQR();
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          video.srcObject = stream;
+          await video.play();
+          video.hidden = false;
+          startBtn.hidden = true;
+          stopBtn.hidden = false;
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+          const tick = () => {
+            if (!stream) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const code = jsQR(imgData.data, imgData.width, imgData.height);
+              if (code && code.data) {
+                stopCamera();
+                showDecoded(code.data);
+                return;
+              }
+            }
+            rafId = requestAnimationFrame(tick);
+          };
+          rafId = requestAnimationFrame(tick);
+        } catch (err) {
+          stopCamera();
+          window.FilenestCore.toast(err.message || "Could not access camera.", "error");
+        }
+      });
+
+      stopBtn.addEventListener("click", stopCamera);
+
+      window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptMimePrefixes: ["image/"],
+        multiple: false,
+        onChange: async (files) => {
+          if (!files.length) return;
+          try {
+            const jsQR = await window.FilenestCore.requireJsQR();
+            const url = URL.createObjectURL(files[0]);
+            const img = new Image();
+            await new Promise((res, rej) => {
+              img.onload = res;
+              img.onerror = () => rej(new Error("Could not load image."));
+              img.src = url;
+            });
+            URL.revokeObjectURL(url);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height);
+            if (!code || !code.data) {
+              window.FilenestCore.toast("No QR code found in this image.", "error");
+              return;
+            }
+            showDecoded(code.data);
+          } catch (err) {
+            window.FilenestCore.toast(err.message || "Failed to decode image.", "error");
+          }
+        }
+      });
+
+      document.getElementById("copyResultBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(resultText.textContent);
+          window.FilenestCore.toast("Copied to clipboard.", "success");
+        } catch {
+          window.FilenestCore.toast("Copy failed.", "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

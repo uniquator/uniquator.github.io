@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image to PDF - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files" aria-label="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings" aria-label="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Image to PDF</h1>
+          <p>Create a PDF from JPG, PNG, or WebP images with layout, quality &amp; optional password</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#FF5252;"><span class="material-symbols-rounded">picture_as_pdf</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <span class="material-symbols-rounded">add_photo_alternate</span>
+        <strong>Drop images here or click to select</strong>
+        <small>Supports JPG, PNG, WebP &bull; Drag or use arrows to reorder</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="pageSize">Page Size</label>
+          <select id="pageSize" class="fn-select">
+            <option value="A4">A4 (595 &times; 842)</option>
+            <option value="A3">A3 (842 &times; 1191)</option>
+            <option value="LETTER">Letter (612 &times; 792)</option>
+            <option value="LEGAL">Legal (612 &times; 1008)</option>
+            <option value="FIT">Fit to Image</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="orientation">Orientation</label>
+          <select id="orientation" class="fn-select">
+            <option value="PORTRAIT">Portrait</option>
+            <option value="LANDSCAPE">Landscape</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="qualityPreset">Quality Preset</label>
+          <select id="qualityPreset" class="fn-select">
+            <option value="HI">HI (12 MP, High Detail)</option>
+            <option value="MI" selected>MI (10 MP, Balanced)</option>
+            <option value="LO">LO (8 MP, Smaller Size)</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="pdfPassword">Password Protection (Optional)</label>
+          <input id="pdfPassword" type="password" class="fn-input" placeholder="Leave blank for no password" autocomplete="new-password">
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">picture_as_pdf</span>
+          Create PDF
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Your PDF is ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptExtensions: [".jpg", ".jpeg", ".png", ".webp"],
+        acceptMimePrefixes: ["image/"],
+        multiple: true,
+        allowReorder: true
+      });
+
+      const PAGE_SIZES = {
+        A4: [595, 842],
+        A3: [842, 1191],
+        LETTER: [612, 792],
+        LEGAL: [612, 1008]
+      };
+      const PRESETS = {
+        HI: { maxPixels: 12_000_000, quality: 0.92 },
+        MI: { maxPixels: 10_000_000, quality: 0.84 },
+        LO: { maxPixels: 8_000_000, quality: 0.72 }
+      };
+
+      async function loadImageBitmapOrElement(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          await new Promise((res, rej) => {
+            img.onload = res;
+            img.onerror = () => rej(new Error(`Could not decode ${file.name}`));
+            img.src = url;
+          });
+          return img;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const status = document.getElementById("statusText");
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length) {
+          window.FilenestCore.toast("Please select at least one image.", "error");
+          return;
+        }
+
+        const pageSizeKey = document.getElementById("pageSize").value;
+        const orientation = document.getElementById("orientation").value;
+        const preset = PRESETS[document.getElementById("qualityPreset").value] || PRESETS.MI;
+        const password = document.getElementById("pdfPassword").value;
+
+        try {
+          runBtn.disabled = true;
+          status.textContent = password ? "Loading encryption engine..." : "Loading PDF engine...";
+          const PDFLib = password
+            ? await window.FilenestCore.requireCantooPdfLib()
+            : await window.FilenestCore.requirePdfLib();
+
+          const pdf = await PDFLib.PDFDocument.create();
+
+          for (let i = 0; i < files.length; i += 1) {
+            status.textContent = `Processing image ${i + 1} of ${files.length}...`;
+            const img = await loadImageBitmapOrElement(files[i]);
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            const totalPixels = w * h;
+            if (totalPixels > preset.maxPixels) {
+              const ratio = Math.sqrt(preset.maxPixels / totalPixels);
+              w = Math.max(1, Math.round(w * ratio));
+              h = Math.max(1, Math.round(h * ratio));
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const blob = await window.FilenestCore.canvasToBlob(canvas, "image/jpeg", preset.quality);
+            const jpgBytes = new Uint8Array(await blob.arrayBuffer());
+            const embedded = await pdf.embedJpg(jpgBytes);
+
+            let pageW = w;
+            let pageH = h;
+            if (pageSizeKey !== "FIT") {
+              const [bw, bh] = PAGE_SIZES[pageSizeKey];
+              pageW = orientation === "LANDSCAPE" ? Math.max(bw, bh) : Math.min(bw, bh);
+              pageH = orientation === "LANDSCAPE" ? Math.min(bw, bh) : Math.max(bw, bh);
+            }
+
+            const page = pdf.addPage([pageW, pageH]);
+            if (pageSizeKey === "FIT") {
+              page.drawImage(embedded, { x: 0, y: 0, width: pageW, height: pageH });
+            } else {
+              const margin = 20;
+              const availW = pageW - margin * 2;
+              const availH = pageH - margin * 2;
+              const scale = Math.min(availW / w, availH / h);
+              const drawW = w * scale;
+              const drawH = h * scale;
+              page.drawImage(embedded, {
+                x: (pageW - drawW) / 2,
+                y: (pageH - drawH) / 2,
+                width: drawW,
+                height: drawH
+              });
+            }
+          }
+
+          if (password) {
+            status.textContent = "Encrypting PDF...";
+            await pdf.encrypt({
+              userPassword: password,
+              ownerPassword: password,
+              permissions: { printing: "highResolution", copying: true, modifying: false }
+            });
+          }
+
+          status.textContent = "Saving PDF...";
+          const bytes = await pdf.save({ useObjectStreams: !password });
+          const outBlob = new Blob([bytes], { type: "application/pdf" });
+          const outName = `filenest-images-${Date.now()}.pdf`;
+          await window.FilenestCore.presentOutputs([{ name: outName, blob: outBlob }], { toolName: "Image to PDF" });
+          status.textContent = "Done.";
+        } catch (err) {
+          status.textContent = err.message || "Failed to create PDF.";
+          window.FilenestCore.toast(status.textContent, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

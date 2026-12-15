@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Speech - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Text to Speech</h1>
+          <p>Read text aloud using your browser's speech synthesis voices</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#E91E63;"><span class="material-symbols-rounded">record_voice_over</span></span>
+    </div>
+
+    <div style="display:grid;gap:16px;">
+      <div class="fn-field">
+        <label for="ttsText">Text to Speak</label>
+        <textarea id="ttsText" class="fn-textarea" placeholder="Type or paste text to read aloud..."></textarea>
+        <small id="charCount" style="color:var(--muted);">0 characters</small>
+      </div>
+
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="voiceSelect">Voice / Language</label>
+          <select id="voiceSelect" class="fn-select"></select>
+        </div>
+        <div class="fn-field">
+          <label for="rateRange">Speech Rate (<span id="rateVal">1.0x</span>)</label>
+          <input id="rateRange" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="fn-field">
+          <label for="pitchRange">Pitch (<span id="pitchVal">1.0</span>)</label>
+          <input id="pitchRange" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="speakBtn">
+            <span class="material-symbols-rounded">play_arrow</span>
+            Speak
+          </button>
+          <button type="button" class="btn btn-secondary" id="pauseBtn" disabled>
+            <span class="material-symbols-rounded">pause</span>
+            Pause
+          </button>
+          <button type="button" class="btn btn-secondary" id="stopBtn" disabled>
+            <span class="material-symbols-rounded">stop</span>
+            Stop
+          </button>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--muted);">
+        Note: Browser Web Speech API plays audio directly through your device speakers; exporting raw MP3 audio is only available in the Filenest Android app.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const ttsText = document.getElementById("ttsText");
+      const charCount = document.getElementById("charCount");
+      const voiceSelect = document.getElementById("voiceSelect");
+      const rateRange = document.getElementById("rateRange");
+      const pitchRange = document.getElementById("pitchRange");
+      const rateVal = document.getElementById("rateVal");
+      const pitchVal = document.getElementById("pitchVal");
+      const speakBtn = document.getElementById("speakBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const status = document.getElementById("statusText");
+
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "Text-to-Speech is not supported in this browser.";
+        speakBtn.disabled = true;
+        return;
+      }
+
+      let voices = [];
+      function populateVoices() {
+        voices = window.speechSynthesis.getVoices();
+        voiceSelect.innerHTML = "";
+        voices.forEach((v, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.default) opt.selected = true;
+          voiceSelect.appendChild(opt);
+        });
+      }
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+
+      ttsText.addEventListener("input", () => {
+        charCount.textContent = `${ttsText.value.length} characters`;
+      });
+      rateRange.addEventListener("input", () => { rateVal.textContent = `${Number(rateRange.value).toFixed(1)}x`; });
+      pitchRange.addEventListener("input", () => { pitchVal.textContent = Number(pitchRange.value).toFixed(1); });
+
+      speakBtn.addEventListener("click", () => {
+        const text = ttsText.value.trim();
+        if (!text) {
+          window.FilenestCore.toast("Please enter text to speak.", "error");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const chosen = voices[Number(voiceSelect.value)];
+        if (chosen) utter.voice = chosen;
+        utter.rate = Number(rateRange.value) || 1;
+        utter.pitch = Number(pitchRange.value) || 1;
+
+        utter.onstart = () => {
+          status.textContent = "Speaking...";
+          pauseBtn.disabled = false;
+          stopBtn.disabled = false;
+          pauseBtn.textContent = "Pause";
+        };
+        utter.onend = () => {
+          status.textContent = "Finished.";
+          pauseBtn.disabled = true;
+          stopBtn.disabled = true;
+        };
+        utter.onerror = () => {
+          status.textContent = "Speech playback failed.";
+          pauseBtn.disabled = true;
+          stopBtn.disabled = true;
+        };
+
+        window.speechSynthesis.speak(utter);
+      });
+
+      pauseBtn.addEventListener("click", () => {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          pauseBtn.textContent = "Pause";
+          status.textContent = "Speaking...";
+        } else {
+          window.speechSynthesis.pause();
+          pauseBtn.textContent = "Resume";
+          status.textContent = "Paused.";
+        }
+      });
+
+      stopBtn.addEventListener("click", () => {
+        window.speechSynthesis.cancel();
+        status.textContent = "Stopped.";
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+      });
+    });
+  </script>
+</body>
+</html>

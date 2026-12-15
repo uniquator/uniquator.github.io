@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path=".">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Filenest</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="home.html" aria-label="Filenest Workspace">
+      <img class="brand-mark" src="logo.png" alt="" aria-hidden="true">
+      <span>Filenest</span>
+    </a>
+    <div class="app-actions">
+      <a class="icon-link" href="home.html" title="All Tools" aria-label="All Tools">
+        <span class="material-symbols-rounded" aria-hidden="true">apps</span>
+      </a>
+      <a class="icon-link" href="my-files.html" title="My Files" aria-label="My Files">
+        <span class="material-symbols-rounded" aria-hidden="true">folder</span>
+      </a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode" aria-label="Toggle dark mode">
+        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="icon-link" href="android/download.html" title="Download Android App" aria-label="Download Android App">
+        <span class="material-symbols-rounded" aria-hidden="true">download</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="home.html" aria-label="Back to workspace" title="Back">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1>Settings</h1>
+          <p>Theme, local My Files storage budget, and app info</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-settings-list">
+      <div class="fn-setting-row">
+        <div>
+          <strong>Theme</strong>
+          <div style="font-size:13px;color:var(--muted);">Choose System, Light, or Dark appearance</div>
+        </div>
+        <select id="themeModeSelect" class="fn-select" style="width:auto;min-width:140px;">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>Auto-save Processed Files</strong>
+          <div style="font-size:13px;color:var(--muted);">Automatically save generated outputs to My Files (IndexedDB)</div>
+        </div>
+        <input type="checkbox" id="autoSaveToggle" style="width:22px;height:22px;">
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>My Files Storage Budget</strong>
+          <div style="font-size:13px;color:var(--muted);">Older files are automatically cleaned up when exceeding this budget</div>
+        </div>
+        <select id="budgetSelect" class="fn-select" style="width:auto;min-width:140px;">
+          <option value="268435456">256 MB</option>
+          <option value="536870912">512 MB</option>
+          <option value="1073741824">1 GB (Default)</option>
+          <option value="2147483648">2 GB</option>
+        </select>
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>Persistent Browser Storage</strong>
+          <div id="persistStatus" style="font-size:13px;color:var(--muted);">Checking status...</div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="requestPersistBtn">Request Persistence</button>
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>Filenest Android App</strong>
+          <div style="font-size:13px;color:var(--muted);">Get the native Android APK with Document Scanner &amp; offline tools</div>
+        </div>
+        <a class="btn btn-primary" href="android/download.html">Download App</a>
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>Report a Bug</strong>
+          <div style="font-size:13px;color:var(--muted);">Submit feedback or report issues</div>
+        </div>
+        <a class="btn btn-secondary" href="android/reportbug.html">Report Bug</a>
+      </div>
+
+      <div class="fn-setting-row">
+        <div>
+          <strong>About Filenest Web</strong>
+          <div style="font-size:13px;color:var(--muted);">Client-side multi-utility toolkit by Uniquator. All file processing stays in your browser.</div>
+        </div>
+        <a class="btn btn-secondary" href="privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer app-footer">
+    <span>Filenest</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="home.html">Workspace</a>
+      <a href="my-files.html">My Files</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      window.FilenestCore.initShell({ showFab: true });
+
+      const themeSelect = document.getElementById("themeModeSelect");
+      const autoSaveToggle = document.getElementById("autoSaveToggle");
+      const budgetSelect = document.getElementById("budgetSelect");
+      const persistStatus = document.getElementById("persistStatus");
+      const persistBtn = document.getElementById("requestPersistBtn");
+
+      themeSelect.value = window.FilenestTheme.getMode();
+      themeSelect.addEventListener("change", () => {
+        window.FilenestTheme.setMode(themeSelect.value);
+        window.FilenestCore.toast(`Theme set to ${themeSelect.value}.`, "info");
+      });
+
+      autoSaveToggle.checked = window.FilenestStorage.isAutoSaveEnabled();
+      autoSaveToggle.addEventListener("change", () => {
+        window.FilenestStorage.setAutoSaveEnabled(autoSaveToggle.checked);
+        window.FilenestCore.toast(autoSaveToggle.checked ? "Auto-save enabled." : "Auto-save disabled.", "info");
+      });
+
+      budgetSelect.value = String(window.FilenestStorage.getStorageBudget());
+      budgetSelect.addEventListener("change", () => {
+        window.FilenestStorage.setStorageBudget(Number(budgetSelect.value));
+        window.FilenestCore.toast("Updated My Files storage budget.", "success");
+      });
+
+      const persisted = await window.FilenestStorage.isPersisted();
+      persistStatus.textContent = persisted
+        ? "Persistent storage is enabled by your browser."
+        : "Not currently marked persistent (browser may evict under disk pressure).";
+
+      persistBtn.addEventListener("click", async () => {
+        const granted = await window.FilenestStorage.requestPersistence();
+        persistStatus.textContent = granted
+          ? "Persistent storage granted!"
+          : "Browser did not grant persistent storage (this depends on browser policy/bookmarking).";
+        window.FilenestCore.toast(granted ? "Persistent storage granted." : "Persistence request declined by browser.", granted ? "success" : "info");
+      });
+    });
+  </script>
+</body>
+</html>

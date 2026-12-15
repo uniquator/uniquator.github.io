@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Chat - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>WhatsApp Chat</h1>
+          <p>Start a WhatsApp chat without saving the phone number to your contacts</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#25D366;"><span class="material-symbols-rounded">chat</span></span>
+    </div>
+
+    <form id="waForm" style="display:grid;gap:16px;">
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="countrySelect">Country Code</label>
+          <select id="countrySelect" class="fn-select"></select>
+        </div>
+        <div class="fn-field">
+          <label for="phoneInput">Phone Number</label>
+          <input id="phoneInput" type="tel" inputmode="numeric" class="fn-input" placeholder="Enter phone number" required>
+        </div>
+      </div>
+
+      <div class="fn-field">
+        <label for="waMessage">Optional Message</label>
+        <textarea id="waMessage" class="fn-textarea" style="min-height:90px;" placeholder="Optional pre-filled message..."></textarea>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Opens official wa.me link.</span>
+        <button class="btn btn-primary" type="submit">
+          <span class="material-symbols-rounded">open_in_new</span>
+          Open in WhatsApp
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const countries = [
+        ["India", "91", "🇮🇳"], ["United States", "1", "🇺🇸"], ["United Kingdom", "44", "🇬🇧"],
+        ["Canada", "1", "🇨🇦"], ["Australia", "61", "🇦🇺"], ["Germany", "49", "🇩🇪"],
+        ["France", "33", "🇫🇷"], ["United Arab Emirates", "971", "🇦🇪"], ["Singapore", "65", "🇸🇬"],
+        ["Indonesia", "62", "🇮🇩"], ["Brazil", "55", "🇧🇷"], ["Japan", "81", "🇯🇵"],
+        ["Bangladesh", "880", "🇧🇩"], ["Pakistan", "92", "🇵🇰"], ["Nepal", "977", "🇳🇵"],
+        ["Sri Lanka", "94", "🇱🇰"], ["Saudi Arabia", "966", "🇸🇦"], ["Malaysia", "60", "🇲🇾"],
+        ["Netherlands", "31", "🇳🇱"], ["Spain", "34", "🇪🇸"], ["Italy", "39", "🇮🇹"],
+        ["South Africa", "27", "🇿🇦"], ["Nigeria", "234", "🇳🇬"], ["Mexico", "52", "🇲🇽"]
+      ];
+      const select = document.getElementById("countrySelect");
+      countries.forEach(([name, code, flag]) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = `${flag} ${name} (+${code})`;
+        select.appendChild(opt);
+      });
+
+      document.getElementById("waForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = select.value.replace(/\D/g, "");
+        const num = document.getElementById("phoneInput").value.replace(/\D/g, "");
+        if (num.length < 5) {
+          window.FilenestCore.toast("Please enter a valid phone number.", "error");
+          return;
+        }
+        const msg = document.getElementById("waMessage").value.trim();
+        const url = msg
+          ? `https://wa.me/${code}${num}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/${code}${num}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    });
+  </script>
+</body>
+</html>

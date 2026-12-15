@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Rearrange - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+  <script src="../js/pdf-organizer.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>PDF Rearrange</h1>
+          <p>Drag page thumbnails or use arrow controls to reorder pages</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#FF5252;"><span class="material-symbols-rounded">dashboard_customize</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept=".pdf,application/pdf">
+        <span class="material-symbols-rounded">upload_file</span>
+        <strong>Drop a PDF here or click to select</strong>
+        <small>Single PDF file</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div id="organizerWrap" hidden>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Drag and drop thumbnails or use &lsaquo; / &rsaquo; buttons to set page order.</p>
+        <div class="thumbnail-grid" id="thumbGrid"></div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">save</span>
+          Save Rearranged PDF
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Rearranged PDF Ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      let organizerCtrl = null;
+      let loadedBytes = null;
+      const organizerWrap = document.getElementById("organizerWrap");
+      const thumbGrid = document.getElementById("thumbGrid");
+      const status = document.getElementById("statusText");
+
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptExtensions: [".pdf"],
+        acceptMimePrefixes: ["application/pdf"],
+        multiple: false,
+        onChange: async (files) => {
+          organizerCtrl = null;
+          loadedBytes = null;
+          thumbGrid.innerHTML = "";
+          organizerWrap.hidden = true;
+          if (!files.length) return;
+          try {
+            status.textContent = "Rendering thumbnails...";
+            const { doc, bytes } = await window.FilenestPdfOrganizer.loadPdfWithPrompt(files[0]);
+            loadedBytes = bytes;
+            organizerWrap.hidden = false;
+            organizerCtrl = await window.FilenestPdfOrganizer.renderThumbnails({
+              doc,
+              container: thumbGrid,
+              mode: "rearrange"
+            });
+            status.textContent = `Loaded ${doc.numPages} page(s).`;
+          } catch (err) {
+            status.textContent = err.message || "Could not load PDF.";
+            window.FilenestCore.toast(status.textContent, "error");
+          }
+        }
+      });
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length || !loadedBytes || !organizerCtrl) {
+          window.FilenestCore.toast("Please select a PDF file first.", "error");
+          return;
+        }
+
+        try {
+          runBtn.disabled = true;
+          status.textContent = "Rebuilding PDF...";
+          const { PDFDocument } = await window.FilenestCore.requirePdfLib();
+          const source = await PDFDocument.load(loadedBytes, { ignoreEncryption: true });
+          const out = await PDFDocument.create();
+          const order = organizerCtrl.getPages().map((p) => p.pageIndex);
+          const pages = await out.copyPages(source, order);
+          pages.forEach((p) => out.addPage(p));
+          const bytes = await out.save({ useObjectStreams: true });
+          const outName = `${files[0].name.replace(/\.pdf$/i, "")}-rearranged.pdf`;
+          await window.FilenestCore.presentOutputs([{ name: outName, blob: new Blob([bytes], { type: "application/pdf" }) }], { toolName: "PDF Rearrange" });
+          status.textContent = "Done.";
+        } catch (err) {
+          status.textContent = err.message || "Failed to rearrange PDF.";
+          window.FilenestCore.toast(status.textContent, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

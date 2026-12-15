@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Converter - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Image Converter</h1>
+          <p>Convert images between JPG, PNG, and WebP formats</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#2196F3;"><span class="material-symbols-rounded">change_circle</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*" multiple>
+        <span class="material-symbols-rounded">add_photo_alternate</span>
+        <strong>Drop images here or click to select</strong>
+        <small>Supports JPG, PNG, WebP, GIF, BMP</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="targetFormat">Target Format</label>
+          <select id="targetFormat" class="fn-select">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="qualityRange">Quality (<span id="qualityLabel">90%</span>)</label>
+          <input id="qualityRange" type="range" min="10" max="100" step="5" value="90">
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">change_circle</span>
+          Convert Images
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Converted Images Ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityLabel = document.getElementById("qualityLabel");
+      qualityRange.addEventListener("input", () => {
+        qualityLabel.textContent = `${qualityRange.value}%`;
+      });
+
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptMimePrefixes: ["image/"],
+        multiple: true
+      });
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const status = document.getElementById("statusText");
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length) {
+          window.FilenestCore.toast("Please select at least one image.", "error");
+          return;
+        }
+
+        const mime = document.getElementById("targetFormat").value;
+        const quality = Number(qualityRange.value) / 100;
+        const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+
+        try {
+          runBtn.disabled = true;
+          const outputs = [];
+          for (let i = 0; i < files.length; i += 1) {
+            status.textContent = `Converting ${i + 1} of ${files.length}...`;
+            const url = URL.createObjectURL(files[i]);
+            const img = new Image();
+            await new Promise((res, rej) => {
+              img.onload = res;
+              img.onerror = () => rej(new Error(`Could not decode ${files[i].name}`));
+              img.src = url;
+            });
+            URL.revokeObjectURL(url);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext("2d");
+            if (mime === "image/jpeg") {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.drawImage(img, 0, 0);
+
+            const blob = await window.FilenestCore.canvasToBlob(canvas, mime, quality);
+            const base = files[i].name.replace(/\.[^.]+$/, "");
+            outputs.push({ name: `${base}.${ext}`, blob });
+          }
+
+          await window.FilenestCore.presentOutputs(outputs, { toolName: "Image Converter" });
+          status.textContent = "Done.";
+        } catch (err) {
+          status.textContent = err.message || "Conversion failed.";
+          window.FilenestCore.toast(status.textContent, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

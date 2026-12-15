@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compress - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+  <script src="../js/file-drop.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Image Compress</h1>
+          <p>Reduce image size by Quality % or Target Size (KB / MB)</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#2196F3;"><span class="material-symbols-rounded">photo_size_select_small</span></span>
+    </div>
+
+    <form id="toolForm" style="display:grid;gap:18px;">
+      <label class="fn-drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <span class="material-symbols-rounded">add_photo_alternate</span>
+        <strong>Drop images here or click to select</strong>
+        <small>Supports JPG, PNG, WebP</small>
+      </label>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="fn-grid-2">
+        <div class="fn-field">
+          <label for="compressMode">Compression Mode</label>
+          <select id="compressMode" class="fn-select">
+            <option value="QUALITY">By Quality (%)</option>
+            <option value="TARGET_SIZE">By Target Size</option>
+          </select>
+        </div>
+        <div class="fn-field">
+          <label for="outputFormat">Output Format</label>
+          <select id="outputFormat" class="fn-select">
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/png">PNG (Lossless)</option>
+          </select>
+        </div>
+
+        <div class="fn-field" id="qualityGroup">
+          <label for="qualityRange">Quality (<span id="qualityLabel">75%</span>)</label>
+          <input id="qualityRange" type="range" min="10" max="100" step="5" value="75">
+        </div>
+
+        <div class="fn-field" id="targetGroup" hidden>
+          <label for="targetSizeInput">Target Size</label>
+          <div style="display:flex;gap:8px;">
+            <input id="targetSizeInput" type="number" class="fn-input" min="10" step="1" placeholder="e.g. 250">
+            <select id="targetUnit" class="fn-select" style="width:90px;">
+              <option value="KB">KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fn-field">
+          <label for="maxWidth">Max Width (px, 0 = original)</label>
+          <input id="maxWidth" type="number" class="fn-input" min="0" max="8000" step="100" value="1920">
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <button class="btn btn-primary" type="submit" id="runBtn">
+          <span class="material-symbols-rounded">compress</span>
+          Compress Images
+        </button>
+      </div>
+    </form>
+
+    <div class="result-panel" id="resultPanel" hidden>
+      <div>
+        <p class="eyebrow">Output</p>
+        <h3>Compressed Images Ready</h3>
+        <p id="resultMeta"></p>
+      </div>
+      <div class="result-actions" id="resultActions"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const modeSelect = document.getElementById("compressMode");
+      const qualityGroup = document.getElementById("qualityGroup");
+      const targetGroup = document.getElementById("targetGroup");
+      const qualityRange = document.getElementById("qualityRange");
+      const qualityLabel = document.getElementById("qualityLabel");
+
+      modeSelect.addEventListener("change", () => {
+        const isTarget = modeSelect.value === "TARGET_SIZE";
+        qualityGroup.hidden = isTarget;
+        targetGroup.hidden = !isTarget;
+      });
+      qualityRange.addEventListener("input", () => {
+        qualityLabel.textContent = `${qualityRange.value}%`;
+      });
+
+      const picker = window.FilenestFileDrop.createFilePicker({
+        dropZone: document.getElementById("dropZone"),
+        input: document.getElementById("fileInput"),
+        fileListEl: document.getElementById("fileList"),
+        acceptExtensions: [".jpg", ".jpeg", ".png", ".webp"],
+        acceptMimePrefixes: ["image/"],
+        multiple: true
+      });
+
+      async function loadImage(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          await new Promise((res, rej) => {
+            img.onload = res;
+            img.onerror = () => rej(new Error(`Could not load ${file.name}`));
+            img.src = url;
+          });
+          return img;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function compressToTarget(canvas, mime, targetBytes) {
+        let low = 0.08;
+        let high = 0.96;
+        let bestBlob = await window.FilenestCore.canvasToBlob(canvas, mime, low);
+        for (let iter = 0; iter < 8; iter += 1) {
+          const mid = (low + high) / 2;
+          const blob = await window.FilenestCore.canvasToBlob(canvas, mime, mid);
+          if (blob.size <= targetBytes) {
+            bestBlob = blob;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return bestBlob;
+      }
+
+      document.getElementById("toolForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const files = picker.getFiles();
+        const status = document.getElementById("statusText");
+        const runBtn = document.getElementById("runBtn");
+        document.getElementById("resultPanel").hidden = true;
+
+        if (!files.length) {
+          window.FilenestCore.toast("Please select at least one image.", "error");
+          return;
+        }
+
+        const mode = modeSelect.value;
+        const mime = document.getElementById("outputFormat").value;
+        const quality = Number(qualityRange.value) / 100;
+        const maxWidth = Number(document.getElementById("maxWidth").value) || 0;
+        const targetRaw = Number(document.getElementById("targetSizeInput").value);
+        const targetUnit = document.getElementById("targetUnit").value;
+        const targetBytes = targetUnit === "MB" ? targetRaw * 1024 * 1024 : targetRaw * 1024;
+
+        if (mode === "TARGET_SIZE" && (!Number.isFinite(targetRaw) || targetRaw <= 0)) {
+          window.FilenestCore.toast("Enter a valid target size.", "error");
+          return;
+        }
+
+        const ext = mime === "image/webp" ? "webp" : mime === "image/png" ? "png" : "jpg";
+
+        try {
+          runBtn.disabled = true;
+          const outputs = [];
+          let totalBefore = 0;
+          let totalAfter = 0;
+
+          for (let i = 0; i < files.length; i += 1) {
+            status.textContent = `Compressing image ${i + 1} of ${files.length}...`;
+            totalBefore += files[i].size;
+            const img = await loadImage(files[i]);
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (maxWidth > 0 && w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (mime === "image/jpeg") {
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const blob = mode === "TARGET_SIZE" && mime !== "image/png"
+              ? await compressToTarget(canvas, mime, targetBytes)
+              : await window.FilenestCore.canvasToBlob(canvas, mime, quality);
+
+            totalAfter += blob.size;
+            const base = files[i].name.replace(/\.[^.]+$/, "");
+            outputs.push({ name: `${base}-compressed.${ext}`, blob });
+          }
+
+          await window.FilenestCore.presentOutputs(outputs, { toolName: "Image Compress" });
+          const savedPct = Math.max(0, Math.round((1 - totalAfter / totalBefore) * 100));
+          document.getElementById("resultMeta").textContent =
+            `${window.FilenestCore.formatBytes(totalBefore)} → ${window.FilenestCore.formatBytes(totalAfter)} (${savedPct}% saved)`;
+          status.textContent = "Done.";
+        } catch (err) {
+          status.textContent = err.message || "Compression failed.";
+          window.FilenestCore.toast(status.textContent, "error");
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

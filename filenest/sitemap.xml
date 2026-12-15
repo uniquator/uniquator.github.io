@@ -2,20 +2,49 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://filenest.uniquator.me/</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://filenest.uniquator.me/home.html</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://filenest.uniquator.me/my-files.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://filenest.uniquator.me/settings.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://filenest.uniquator.me/privacy.html</loc>
-    <lastmod>2026-05-22</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url><loc>https://filenest.uniquator.me/tools/image-to-pdf.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-to-image.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-merge.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-split.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-protect.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-unlock.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-rearrange.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-compress.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/pdf-trim.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/image-compress.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/image-converter.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/tts.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/whatsapp-chat.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/qr-generator.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/qr-scanner.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/compass.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://filenest.uniquator.me/tools/location.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
 </urlset>

@@ -1,0 +1,995 @@
+# MASTER PROJECT PROMPT: FILENEST ANDROID-TO-WEB COMPLETE PORT
+
+## Project Overview
+
+You are working on **Filenest**, a multi-utility Android application developed by **Uniquator**.
+
+Your task is to transform the existing Filenest website into a fully featured web application that provides as much functionality as the existing Android application as technically possible.
+
+The web application must retain the original Filenest application's visual identity, UI design principles, navigation patterns, tool interfaces, settings, and overall experience, while modernizing the interface for desktop and mobile browsers.
+
+This is NOT a request to create a generic utility website.
+
+This is NOT a request to build a simplified prototype.
+
+This is a complete Android-to-Web feature port, with appropriate adaptations for browser capabilities.
+
+The Android application is the primary reference for features and functionality. The existing website is the foundation that must be upgraded.
+
+---
+
+# 1. PROJECT RESOURCES
+
+Use the following resources as the primary references.
+
+### Existing website
+
+https://uniquator.github.io/filenest
+
+### Android source code repository
+
+https://github.com/uniquator/filenest
+
+### Existing Android download directory
+
+https://uniquator.github.io/filenest/android/
+
+Important:
+
+- Inspect the actual GitHub repository and its complete source code.
+- Inspect the existing website and its source files.
+- Identify the actual APK download destination from existing links and configuration.
+- Do not assume that the example download URL is the final APK destination.
+- Preserve the existing deployment structure.
+- Do not create a separate unrelated project unless technically necessary.
+
+# 2. PHASE ONE: COMPLETE ANDROID APPLICATION AUDIT
+
+Before writing or modifying code, thoroughly inspect the Android application.
+
+The Android application is the reference for the web application's functionality and design.
+
+Inspect the entire Android project, including:
+
+- Activities.
+- Fragments.
+- Jetpack Compose screens, if present.
+- XML layouts.
+- Navigation graphs.
+- ViewModels.
+- Utility classes.
+- Processing algorithms.
+- File handling.
+- Permissions.
+- Android-specific APIs.
+- Dependencies and libraries.
+- Tool-specific settings.
+- Dialogs and bottom sheets.
+- Menus and navigation.
+- Error handling.
+- Loading indicators.
+- Input validation.
+- Export and download workflows.
+
+Identify every available feature, including features hidden inside menus, secondary screens, advanced settings, and individual tools.
+
+Do not restrict your audit to the homepage.
+
+### Create a complete feature inventory
+
+For every tool, record:
+
+1. Tool name.
+2. Tool category.
+3. Purpose.
+4. Inputs accepted.
+5. Outputs produced.
+6. Available settings.
+7. Advanced options.
+8. Dependencies.
+9. Android-specific requirements.
+10. Web compatibility.
+
+Also inspect how the Android application handles files and processes data.
+
+Understand the actual functionality before implementing its web equivalent.
+
+# 3. PHASE TWO: EXISTING WEBSITE AUDIT
+
+Inspect the complete existing Filenest website.
+
+Website: https://uniquator.github.io/filenest
+
+Audit:
+
+- Homepage.
+- Navigation.
+- Existing tool pages.
+- Existing tool functionality.
+- Download buttons.
+- APK download workflow.
+- Routes and URLs.
+- CSS and design system.
+- JavaScript functionality.
+- Existing dependencies.
+- Responsive behaviour.
+- File selection interfaces.
+- Existing assets and branding.
+
+Determine which Android features are already implemented on the website and which are missing.
+
+Do not unnecessarily recreate functionality that already works.
+
+Preserve and improve existing working functionality.
+
+# 4. PRIMARY OBJECTIVE: COMPLETE WEB FEATURE PARITY
+
+The objective is to make Filenest Web as functionally complete as possible compared with Filenest Android.
+
+For every web-compatible Android tool:
+
+- Implement its actual functionality.
+- Reproduce its relevant settings.
+- Implement advanced options.
+- Preserve expected input and output behaviour.
+- Implement validation.
+- Implement error handling.
+- Support appropriate file formats.
+- Provide proper export and download functionality.
+- Make the interface responsive.
+
+Do not create decorative buttons that do nothing.
+
+Do not create fake outputs.
+
+Do not replace real functionality with hardcoded examples.
+
+Do not silently omit advanced settings.
+
+Do not simplify tools unnecessarily.
+
+If a tool supports several modes or processing options in Android, implement the corresponding modes and options in the web version wherever technically possible.
+
+### Reuse existing business logic
+
+Where possible, reuse or port the actual algorithms and processing logic from the Android source code.
+
+However, Android-specific UI code must be adapted for web browsers.
+
+Do not assume Kotlin Android APIs can directly run in a normal browser.
+
+Use appropriate browser-compatible implementations.
+
+# 5. PRESERVE THE ORIGINAL FILENEST APPLICATION UI
+
+This is one of the most important requirements.
+
+The existing Android application must be treated as the primary visual reference.
+
+I want the web application to retain the recognizable Filenest application interface.
+
+Do not replace the application UI with a generic SaaS dashboard, generic admin template, or unrelated website design.
+
+Preserve the original design language:
+
+- Filenest branding.
+- Logo and visual identity.
+- Colour palette.
+- Typography.
+- Icon style.
+- Tool cards.
+- Navigation patterns.
+- Button styles.
+- Visual hierarchy.
+- Spacing principles.
+- Dialogs.
+- Menus.
+- Settings interfaces.
+- Tool-specific input and output layouts.
+- Overall application feel.
+
+The web application should be recognizable as the web version of the same Android application.
+
+### Modernize, do not redesign from scratch
+
+The original UI is the foundation, but Android layouts should not be copied blindly.
+
+Adapt the application intelligently for browser environments.
+
+Retain the original visual identity and main UI elements while improving:
+
+- Responsiveness.
+- Usability.
+- Accessibility.
+- Desktop navigation.
+- File selection.
+- Content organization.
+- Workspace layouts.
+- Mobile interactions.
+
+### Desktop experience
+
+Provide:
+
+- Proper navigation.
+- Well-organized tool categories.
+- Appropriate content widths.
+- Modern tool workspaces.
+- Efficient use of screen space.
+- Responsive dialogs.
+- Desktop-friendly file handling.
+
+### Mobile experience
+
+Provide:
+
+- Mobile-friendly navigation.
+- Touch-friendly buttons.
+- Properly sized controls.
+- Responsive tool interfaces.
+- Familiar Android-style interaction patterns.
+- No horizontal overflow.
+- Appropriate spacing.
+
+The final product should feel like a modernized version of the original Filenest application, not a completely different product.
+
+# 6. EXCLUDE ANDROID-ONLY ACTIVITIES
+
+Some activities exist only because the original application runs on Android.
+
+Do not waste time trying to recreate these activities unnecessarily.
+
+## A. Setup activity
+
+Ignore the Android Setup activity.
+
+It is an Android-specific component and should not be reproduced in the web application.
+
+Ignore:
+
+- Android initialization workflows.
+- Android-specific setup screens.
+- Android permission requests.
+- Android-only configurations.
+- Setup-only navigation.
+
+The web application should initialize using normal browser-compatible mechanisms.
+
+Do not show Android setup instructions to web users.
+
+## B. Original Android File activity
+
+Ignore the original Android File activity and its unrestricted filesystem-management functionality.
+
+A web browser cannot access the entire filesystem like a native Android application with appropriate permissions.
+
+Do not attempt to reproduce unrestricted Android filesystem access.
+
+However, this does NOT mean the web application should lack file storage or file management.
+
+Implement the separate browser-based processed-file library described in Section 9.
+
+## C. Google GDS-dependent Scanner
+
+The existing scanner integration depends on Google GDS (Google Document Scanner) and Android-specific functionality.
+
+Do not attempt to recreate this integration.
+
+Instead:
+
+- Remove the scanner shortcut from the web application's tool navigation.
+- Replace the scanner icon with a recognizable download icon.
+- Use this entry as a Download App shortcut.
+- Redirect users to the existing Android APK download page.
+- Preserve the existing APK download mechanism.
+
+This is an intentional platform adaptation.
+
+Do not display a broken scanner interface.
+
+# 7. REPLACE SCANNER WITH DOWNLOAD APP
+
+Add a clearly visible **Download App** entry.
+
+It should be accessible from:
+
+- Main navigation.
+- The location previously occupied by the scanner shortcut.
+- The homepage where appropriate.
+
+Use a recognizable download icon.
+
+When clicked, redirect users to the existing Android application download page.
+
+First inspect the existing website's download links and routing to identify the correct destination.
+
+Do not invent a new APK URL.
+
+Do not introduce a new APK hosting system.
+
+Do not move, rename, delete, or overwrite APK files.
+
+# 8. MODERN FILE SELECTION EXPERIENCE
+
+All tools requiring user-provided files must use a consistent, modern file-selection experience.
+
+The design should follow the original Filenest application design language while adapting to web browsers.
+
+## A. Drag and drop
+
+Support drag-and-drop file selection.
+
+Users should be able to drag files directly into the relevant tool interface.
+
+Implement:
+
+- A clear drop zone.
+- Drag-over visual feedback.
+- File-type validation.
+- File-size validation.
+- Multiple-file selection where supported.
+- Meaningful error messages.
+- Clear selected-file information.
+
+## B. File picker
+
+Provide suitable file selection buttons, such as:
+
+- Select Images.
+- Select PDF.
+- Select Files.
+
+Use browser-native file selection APIs with appropriate file-type restrictions.
+
+Do not request unnecessary filesystem permissions.
+
+## C. Selected-file interface
+
+After selection, display:
+
+- Filename.
+- File size.
+- File type.
+- Preview where supported.
+- Remove-file action.
+- Processing options.
+
+Allow users to remove files before processing.
+
+Preserve original input files.
+
+## D. Consistency
+
+Use reusable file-selection components across relevant tools.
+
+However, retain tool-specific requirements.
+
+For example, an image tool should provide image selection, while a PDF tool should provide appropriate PDF selection.
+
+# 9. BROWSER-BASED PROCESSED FILES LIBRARY
+
+Implement a new local file library using IndexedDB.
+
+This is NOT the original Android File activity.
+
+It is a separate browser-compatible feature that allows users to access files they have previously generated or processed through Filenest Web.
+
+The purpose is to prevent users from having to repeat processing operations just because they closed the browser or navigated away.
+
+## A. Storage technology
+
+Use:
+
+- IndexedDB for storing files and metadata.
+- StorageManager API for estimating available browser storage.
+- navigator.storage.persist() where supported.
+- Blob and File APIs for file handling.
+
+Do not use localStorage for storing large files.
+
+## B. Storage target
+
+Set a configurable target storage budget of approximately 1 GB for Filenest's own stored files.
+
+Important:
+
+Browser storage quotas vary by browser, device, available disk space, and browser policies.
+
+Therefore:
+
+- Do not assume 1 GB is guaranteed.
+- Check available storage.
+- Handle quota errors.
+- Use persistent storage requests where supported.
+- Display accurate storage information.
+
+## C. Automatic saving
+
+When a user successfully generates or processes a file, provide an option to save it in the local processed-file library.
+
+Where appropriate, enable automatic saving by default, with a user-accessible setting to disable it.
+
+Support relevant outputs, including:
+
+- Generated PDFs.
+- Processed PDFs.
+- Processed images.
+- Generated images.
+- Other downloadable files produced by Filenest tools.
+
+## D. Library interface
+
+Create a dedicated section called **My Files** or **Recent Files**.
+
+The interface should follow the Filenest design language.
+
+Display:
+
+- Filename.
+- File type.
+- File size.
+- Creation date.
+- Preview where supported.
+- Download action.
+- Delete action.
+
+Allow users to:
+
+1. View previously processed files.
+2. Preview supported files.
+3. Download files again.
+4. Delete individual files.
+5. Clear the entire local library.
+6. Search or filter files where practical.
+
+## E. Automatic storage cleanup
+
+When the library approaches its configured 1 GB storage budget, implement automatic cleanup.
+
+Use an oldest-first cleanup strategy.
+
+The cleanup process should:
+
+1. Identify older stored files.
+2. Determine which files are eligible for deletion.
+3. Delete the oldest eligible files first.
+4. Reclaim enough space for the new file where possible.
+5. Save the newly generated file.
+6. Notify the user about automatic cleanup.
+
+Prioritize recently accessed files where practical.
+
+Do not silently delete files.
+
+Provide a notification explaining that older files were automatically removed to make room for new files.
+
+If browser storage remains insufficient after cleanup:
+
+- Do not claim that saving succeeded.
+- Display a clear error.
+- Offer manual cleanup.
+
+Never delete files outside Filenest's own IndexedDB database.
+
+## F. Storage display
+
+Show:
+
+- Storage currently used by Filenest.
+- Configured storage budget.
+- Approximate remaining budget.
+- Storage warnings.
+
+Do not misrepresent the browser's total origin storage quota as Filenest's available storage.
+
+## G. Data persistence and privacy
+
+All processed-file storage should remain local to the browser.
+
+Do not upload files to an external server just to implement the library.
+
+Explain that browser site-data clearing, storage eviction, or switching browsers/devices may make locally stored files unavailable.
+
+Do not claim that IndexedDB provides permanent or guaranteed storage.
+
+# 10. TECHNICAL ARCHITECTURE
+
+First inspect the existing website's architecture.
+
+Extend the existing project rather than rebuilding everything unnecessarily.
+
+Choose appropriate technologies based on the actual codebase.
+
+Possible technologies include:
+
+- HTML.
+- CSS.
+- JavaScript.
+- TypeScript.
+- React, if compatible with the current architecture.
+- Browser APIs.
+- Browser-compatible PDF libraries.
+- Browser-compatible image-processing libraries.
+- IndexedDB.
+
+Do not introduce a framework simply because it is popular.
+
+## Development principles
+
+- Prioritize client-side processing.
+- Preserve privacy-focused functionality.
+- Avoid unnecessary server-side file uploads.
+- Avoid paid APIs unless absolutely necessary.
+- Avoid unnecessary dependencies.
+- Keep processing efficient.
+- Handle large files responsibly.
+- Provide progress indicators.
+- Implement proper error handling.
+- Maintain accessible interfaces.
+- Use reusable components.
+- Keep code modular and maintainable.
+
+## Performance
+
+The website must work on ordinary desktop and mobile devices.
+
+Pay attention to:
+
+- Memory usage.
+- Large image processing.
+- Large PDF processing.
+- Browser storage limits.
+- Processing time.
+- Responsive rendering.
+- Dependency size.
+
+Use Web Workers where appropriate for computationally expensive operations.
+
+Do not block the main interface unnecessarily during processing.
+
+# 11. TOOL ORGANIZATION AND NAVIGATION
+
+Organize tools using the categories and terminology already established in the Android application.
+
+Every tool should have:
+
+- Recognizable name.
+- Appropriate icon.
+- Short description.
+- Functional interface.
+- Relevant settings.
+- Input and output handling.
+- Clear instructions.
+- Proper error handling.
+
+Implement search or category-based navigation if the number of tools makes discovery difficult.
+
+Do not invent unnecessary categories.
+
+Keep navigation familiar to existing Android users.
+
+# 12. PLATFORM COMPATIBILITY CLASSIFICATION
+
+Classify Android features into three groups.
+
+### Group A: Fully web-compatible
+
+Implement the complete functionality and relevant settings.
+
+### Group B: Partially web-compatible
+
+Implement the functionality supported by browsers.
+
+Document any missing capabilities.
+
+### Group C: Android-exclusive
+
+Skip these during the initial web implementation.
+
+Examples:
+
+- Android Setup activity.
+- Original Android File activity.
+- Google GDS-dependent scanner integration.
+- Unrestricted Android filesystem access.
+- Features requiring unsupported Android-only APIs.
+
+Important:
+
+Do not permanently exclude Group C features from the overall project.
+
+Do not remove their Android implementations.
+
+Do not waste time forcing unsupported functionality into the browser.
+
+Do not confuse the excluded Android File activity with the newly required IndexedDB-based My Files library.
+
+# 13. FEATURES THAT CANNOT BE PORTED: WAIT FOR MY DECISION
+
+This requirement is extremely important.
+
+If a tool cannot be implemented on the web, do not make a final decision about it yourself.
+
+Follow this workflow:
+
+### During development
+
+1. Investigate browser-compatible alternatives.
+2. Determine whether full or partial functionality is possible.
+3. If no reasonable implementation exists, temporarily skip the tool.
+4. Continue implementing the remaining website.
+5. Do not create fake functionality or misleading placeholders.
+6. Do not stop the entire project because one feature is incompatible.
+
+### After completing the website
+
+Prepare a separate report titled:
+
+**Filenest: Features Awaiting My Decision**
+
+For every skipped feature, provide:
+
+- Original Android tool name.
+- What the tool does.
+- Why it cannot currently be implemented on the web.
+- Whether partial implementation is possible.
+- Possible browser-based alternatives.
+- Functionality that would be lost compared with Android.
+
+### Wait for my approval
+
+I will review the report and decide what should happen to each feature.
+
+Possible decisions:
+
+- Implement a browser alternative.
+- Implement a limited version.
+- Keep the feature Android-exclusive.
+- Explore another technical approach.
+- Leave it out of the web application.
+
+Do not permanently remove or redesign these features without my approval.
+
+**Complete all web-compatible features first. Ask me about incompatible features only after the rest of the website is implemented and tested.**
+
+# 14. PRESERVE EXISTING WEBSITE DOWNLOAD FUNCTIONALITY
+
+The current website already contains an Android download experience.
+
+This must be preserved.
+
+Before modifying anything, inspect how the current download flow works.
+
+Preserve:
+
+- Existing download page.
+- Existing APK files.
+- Existing APK download URLs.
+- Existing version information.
+- Existing redirects.
+- Existing Android folder structure.
+- Existing download-related functionality.
+
+Do not unnecessarily redesign or replace the download page.
+
+Do not break existing links.
+
+The new Download App buttons must redirect to the already existing download destination.
+
+After implementation, verify the complete download workflow.
+
+# 15. TESTING AND QUALITY ASSURANCE
+
+Do not consider the project complete merely because the homepage looks good.
+
+Test the actual functionality of every implemented tool.
+
+## Tool testing
+
+Verify:
+
+- Correct inputs.
+- Invalid inputs.
+- Processing functionality.
+- Correct outputs.
+- Advanced settings.
+- File exports.
+- Error handling.
+- Loading states.
+- Large-file behaviour.
+
+## File library testing
+
+Verify:
+
+- IndexedDB initialization.
+- Saving generated files.
+- Retrieving saved files.
+- Previewing files.
+- Downloading saved files.
+- Deleting files.
+- Automatic cleanup.
+- Storage quota errors.
+- Persistence requests.
+- Storage usage display.
+
+## Interface testing
+
+Test:
+
+- Desktop browsers.
+- Mobile browsers.
+- Navigation.
+- Tool interfaces.
+- File selection.
+- Drag and drop.
+- Dialogs.
+- Responsive layouts.
+- Accessibility.
+
+## Download testing
+
+Verify:
+
+- Download App button.
+- Scanner shortcut replacement.
+- Existing Android download page.
+- Existing APK links.
+- Existing redirects.
+
+Do not claim something works unless it has actually been tested.
+
+# 16. DEPLOYMENT AND REPOSITORY SAFETY
+
+The existing website is hosted through GitHub Pages.
+
+Inspect the existing deployment configuration before making changes.
+
+Preserve:
+
+- Existing GitHub Pages configuration.
+- Repository structure where practical.
+- Existing public assets.
+- Existing routes.
+- Existing deployment workflow.
+- Existing download directory.
+
+Ensure the application works when hosted under:
+
+https://uniquator.github.io/filenest
+
+Pay particular attention to relative asset paths and client-side routing.
+
+Do not assume the website is hosted at the domain root.
+
+Do not commit generated build artifacts unnecessarily.
+
+Do not modify the Android application unnecessarily.
+
+Do not overwrite existing APK files.
+
+Do not publish changes automatically unless explicitly authorized.
+
+If deployment requires an action outside your available permissions, prepare the changes and provide the exact deployment instructions.
+
+# 17. FINAL DELIVERABLES
+
+After completing implementation, provide a comprehensive report containing:
+
+### A. Implementation summary
+
+Explain what changed in the website.
+
+### B. Feature parity report
+
+List all Android features and classify them as:
+
+- Fully implemented.
+- Partially implemented.
+- Skipped for compatibility reasons.
+- Excluded Android-only activities.
+
+### C. UI improvements
+
+Explain how the original Android design language was preserved and adapted for desktop and mobile.
+
+### D. File management
+
+Explain the IndexedDB architecture, storage budget, automatic cleanup and browser limitations.
+
+### E. Download functionality
+
+Confirm whether the existing APK download flow and new Download App shortcut were tested.
+
+### F. Modified files
+
+List the important files created, modified and removed.
+
+### G. Testing report
+
+Provide actual test results and identify any remaining issues.
+
+### H. Features awaiting my decision
+
+Provide the separate list of Android features that could not reasonably be ported.
+
+Do not silently ignore this final report.
+
+# 18. EXECUTION ORDER
+
+Follow this order:
+
+1. Inspect the complete Android source code.
+2. Inspect the complete existing website.
+3. Create a comprehensive feature inventory.
+4. Map Android functionality to browser-compatible implementations.
+5. Identify Android-only activities and incompatible tools.
+6. Inspect and document the existing download flow.
+7. Understand and preserve the original Filenest design language.
+8. Plan the web architecture.
+9. Implement the complete responsive interface.
+10. Port all web-compatible tools.
+11. Implement advanced tool settings.
+12. Implement modern file selection and drag-and-drop.
+13. Implement the IndexedDB-based My Files library.
+14. Replace the scanner shortcut with Download App.
+15. Preserve the existing APK download experience.
+16. Test all implemented functionality.
+17. Fix discovered issues.
+18. Prepare the final feature parity report.
+19. Present incompatible features for my decision.
+
+Do not stop after creating the initial interface.
+
+Do not stop after completing only a few tools.
+
+Do not ask me to approve every small design or implementation decision. Use the existing Android application and website as your references.
+
+Only request my decision for features that genuinely cannot be ported or require a significant product-level choice.
+
+
+---
+# 19. TOKEN EFFICIENCY, EXECUTION SPEED & MINIMAL TESTING
+
+This project may involve a large codebase and many features. You must work efficiently while minimizing token consumption, unnecessary tool calls, repeated analysis, and wasted execution time.
+
+My priority is to get as much of the actual implementation completed as possible within the available token and context limits.
+
+## A. Minimize Token Consumption
+
+Follow these practices:
+
+1. Avoid repeatedly explaining your plans or summarizing work already completed.
+2. Do not repeatedly inspect files that you have already inspected unless necessary.
+3. Avoid reading unrelated files.
+4. Prefer targeted source-code inspection.
+5. Avoid unnecessarily lengthy responses.
+6. Do not generate excessive documentation during implementation.
+7. Avoid repeating the same information in multiple reports.
+8. Do not waste tokens debating minor implementation decisions.
+9. Make reasonable technical decisions independently.
+10. Reuse existing components, utilities and code wherever possible.
+
+## B. Minimize Testing
+
+I will personally test the implemented website and its individual tools.
+
+Therefore:
+
+- Do not perform extensive manual testing of every tool.
+- Do not repeatedly execute tools just to verify their outputs.
+- Do not create large automated testing suites unless essential.
+- Do not spend excessive tokens generating test reports.
+- Avoid unnecessary browser automation.
+- Do not repeatedly rebuild the project without a concrete reason.
+
+Perform only essential verification:
+
+- Check that the application builds successfully, if the environment supports building.
+- Check for obvious syntax errors.
+- Check for missing imports and dependencies.
+- Check for major integration issues.
+- Check that existing routes and download links have not been accidentally changed.
+- Check that the main application loads.
+
+Do not test every individual feature or processing option.
+
+I will perform detailed functional testing myself.
+
+Never claim that a feature has been tested if you have not actually tested it.
+
+## C. Prioritize Implementation Over Discussion
+
+Do not spend excessive time creating elaborate plans.
+
+Perform an initial project audit, establish the implementation architecture, and then begin development.
+
+Work independently wherever reasonable.
+
+Do not ask for approval for ordinary implementation decisions.
+
+Only request my input when:
+
+- A feature genuinely cannot be ported.
+- A significant product decision is required.
+- A required resource or permission is unavailable.
+- An important ambiguity cannot reasonably be resolved from the source code.
+
+## D. Work in Efficient Batches
+
+- Group related changes together.
+- Reuse shared components.
+- Implement similar tools using reusable architectures.
+- Avoid repeatedly modifying the same files for small unrelated changes.
+- Prefer efficient multi-file editing.
+- Avoid unnecessary intermediate versions.
+- Keep implementation focused on the actual requirements.
+
+## E. Context Window Management
+
+If the conversation or coding-agent context approaches its limit:
+
+1. Preserve the important project requirements.
+2. Maintain a concise implementation progress record.
+3. Record completed features.
+4. Record remaining features.
+5. Record important architectural decisions.
+6. Record modified files and outstanding issues.
+7. Continue from the progress record in a new context when necessary.
+
+Do not restart the entire project audit just because the context changes.
+
+## F. Maximize Completed Work
+
+The goal is to implement the maximum possible amount of Filenest Web within the available token and execution budget.
+
+Prioritize:
+
+1. Core application architecture.
+2. Original Filenest UI preservation.
+3. All web-compatible tools.
+4. Advanced tool options.
+5. File selection and drag-and-drop.
+6. IndexedDB processed-file library.
+7. Download App integration.
+8. Responsive desktop and mobile layouts.
+9. Essential build verification.
+
+Do not sacrifice actual functionality merely to produce lengthy explanations or documentation.
+
+**Important:** Minimize unnecessary testing, but do not skip essential checks that prevent an obviously broken application from being delivered.
+
+I will handle detailed feature-by-feature testing after implementation.
+-----
+
+# FINAL INSTRUCTION
+
+Think of Filenest as one product with two platforms:
+
+**Filenest Android** and **Filenest Web**.
+
+Both should have:
+
+- A consistent identity.
+- A recognizable interface.
+- Familiar tool experiences.
+- Consistent functionality wherever possible.
+- A shared design philosophy.
+
+The Android application is the primary reference for features and UI.
+
+The existing website is the foundation for the web implementation and the reference for its existing download experience.
+
+The new web application should be modern, responsive, functional, privacy-focused and suitable for everyday use.
+
+Preserve what already works.
+
+Expand what is missing.
+
+Adapt what is platform-specific.
+
+Skip what genuinely cannot be ported, temporarily.
+
+Do not make decisions about skipped features without my approval.
+
+**Your objective is to deliver a complete and genuinely usable web version of Filenest, not merely a visual imitation of its Android application.**

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Generator - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>QR Generator</h1>
+          <p>Create QR codes for Text, URL, Contact (vCard), UPI, WhatsApp, Instagram, YouTube &amp; Wi-Fi</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#673AB7;"><span class="material-symbols-rounded">qr_code_2</span></span>
+    </div>
+
+    <div class="fn-cat-tabs" id="qrTypeTabs">
+      <button type="button" class="fn-cat-tab active" data-type="TEXT">Text</button>
+      <button type="button" class="fn-cat-tab" data-type="URL">URL</button>
+      <button type="button" class="fn-cat-tab" data-type="VCARD">Contact</button>
+      <button type="button" class="fn-cat-tab" data-type="UPI">UPI</button>
+      <button type="button" class="fn-cat-tab" data-type="WHATSAPP">WhatsApp</button>
+      <button type="button" class="fn-cat-tab" data-type="INSTAGRAM">Instagram</button>
+      <button type="button" class="fn-cat-tab" data-type="YOUTUBE">YouTube</button>
+      <button type="button" class="fn-cat-tab" data-type="WIFI">Wi-Fi</button>
+    </div>
+
+    <div class="fn-grid-2" style="align-items:start;">
+      <form id="qrForm" style="display:grid;gap:14px;">
+        <div id="qrInputs" style="display:grid;gap:12px;"></div>
+
+        <div class="fn-grid-2">
+          <div class="fn-field">
+            <label for="qrColor">QR Color</label>
+            <input id="qrColor" type="color" value="#111111" class="fn-input" style="height:44px;padding:4px;">
+          </div>
+          <div class="fn-field">
+            <label for="qrSize">Size (px)</label>
+            <select id="qrSize" class="fn-select">
+              <option value="256">256 &times; 256</option>
+              <option value="512" selected>512 &times; 512</option>
+              <option value="1024">1024 &times; 1024</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+          <span class="material-symbols-rounded">qr_code_2</span>
+          Generate QR Code
+        </button>
+      </form>
+
+      <div style="display:grid;gap:12px;">
+        <div class="fn-qr-preview" id="qrPreview">
+          <span style="color:#666;font-size:14px;">QR preview will appear here</span>
+        </div>
+        <div id="resultPanel" hidden style="display:grid;gap:8px;">
+          <p id="resultMeta" style="margin:0;font-size:13px;color:var(--muted);"></p>
+          <div id="resultActions" class="result-actions"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      let currentType = "TEXT";
+      const inputsWrap = document.getElementById("qrInputs");
+      const preview = document.getElementById("qrPreview");
+
+      const fieldSpecs = {
+        TEXT: [{ id: "text", label: "Text", type: "textarea", placeholder: "Enter any text...", required: true }],
+        URL: [{ id: "url", label: "Website URL", type: "url", placeholder: "https://example.com", required: true }],
+        VCARD: [
+          { id: "name", label: "Full Name", type: "text", required: true },
+          { id: "mobile", label: "Mobile Number", type: "tel", required: true },
+          { id: "email", label: "Email", type: "email" },
+          { id: "company", label: "Company / Org", type: "text" },
+          { id: "website", label: "Website", type: "url" }
+        ],
+        UPI: [
+          { id: "upiId", label: "UPI ID (VPA)", type: "text", placeholder: "name@bank", required: true },
+          { id: "upiName", label: "Payee Name", type: "text", required: true },
+          { id: "upiAmount", label: "Amount (Optional)", type: "number", step: "0.01" },
+          { id: "upiNote", label: "Note (Optional)", type: "text" }
+        ],
+        WHATSAPP: [
+          { id: "waPhone", label: "Phone Number (with country code, e.g. +91...)", type: "tel", required: true },
+          { id: "waMsg", label: "Message (Optional)", type: "text" }
+        ],
+        INSTAGRAM: [{ id: "igUser", label: "Instagram Username (without @)", type: "text", required: true }],
+        YOUTUBE: [{ id: "ytHandle", label: "YouTube Handle (e.g. @channel)", type: "text", required: true }],
+        WIFI: [
+          { id: "ssid", label: "Network Name (SSID)", type: "text", required: true },
+          { id: "wifiPass", label: "Password", type: "text" },
+          { id: "wifiSec", label: "Security", type: "select", options: [["WPA", "WPA/WPA2"], ["WEP", "WEP"], ["nopass", "Open (None)"]] }
+        ]
+      };
+
+      function renderInputs() {
+        inputsWrap.innerHTML = "";
+        (fieldSpecs[currentType] || []).forEach((spec) => {
+          const wrap = document.createElement("div");
+          wrap.className = "fn-field";
+          const label = document.createElement("label");
+          label.htmlFor = `qr_${spec.id}`;
+          label.textContent = spec.label;
+          wrap.appendChild(label);
+
+          let el;
+          if (spec.type === "textarea") {
+            el = document.createElement("textarea");
+            el.className = "fn-textarea";
+          } else if (spec.type === "select") {
+            el = document.createElement("select");
+            el.className = "fn-select";
+            spec.options.forEach(([v, t]) => {
+              const o = document.createElement("option");
+              o.value = v;
+              o.textContent = t;
+              el.appendChild(o);
+            });
+          } else {
+            el = document.createElement("input");
+            el.className = "fn-input";
+            el.type = spec.type;
+            if (spec.step) el.step = spec.step;
+          }
+          el.id = `qr_${spec.id}`;
+          if (spec.placeholder) el.placeholder = spec.placeholder;
+          if (spec.required) el.required = true;
+          wrap.appendChild(el);
+          inputsWrap.appendChild(wrap);
+        });
+      }
+
+      function val(id) {
+        const el = document.getElementById(`qr_${id}`);
+        return el ? el.value.trim() : "";
+      }
+
+      function buildPayload() {
+        switch (currentType) {
+          case "TEXT": return val("text");
+          case "URL": {
+            const u = val("url");
+            return /^https?:\/\//i.test(u) ? u : `https://${u}`;
+          }
+          case "VCARD":
+            return [
+              "BEGIN:VCARD",
+              "VERSION:3.0",
+              `FN:${val("name")}`,
+              `TEL:${val("mobile")}`,
+              val("email") ? `EMAIL:${val("email")}` : "",
+              val("company") ? `ORG:${val("company")}` : "",
+              val("website") ? `URL:${val("website")}` : "",
+              "END:VCARD"
+            ].filter(Boolean).join("\n");
+          case "UPI": {
+            const p = new URLSearchParams({ pa: val("upiId"), pn: val("upiName"), cu: "INR" });
+            if (val("upiAmount")) p.set("am", val("upiAmount"));
+            if (val("upiNote")) p.set("tn", val("upiNote"));
+            return `upi://pay?${p.toString()}`;
+          }
+          case "WHATSAPP": {
+            const num = val("waPhone").replace(/[^\d]/g, "");
+            const m = val("waMsg");
+            return m ? `https://wa.me/${num}?text=${encodeURIComponent(m)}` : `https://wa.me/${num}`;
+          }
+          case "INSTAGRAM": return `https://instagram.com/${val("igUser").replace(/^@/, "")}`;
+          case "YOUTUBE": {
+            const h = val("ytHandle").replace(/^@/, "");
+            return `https://youtube.com/@${h}`;
+          }
+          case "WIFI":
+            return `WIFI:T:${val("wifiSec")};S:${val("ssid")};P:${val("wifiPass")};;`;
+          default: return "";
+        }
+      }
+
+      document.querySelectorAll("#qrTypeTabs .fn-cat-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentType = btn.dataset.type;
+          document.querySelectorAll("#qrTypeTabs .fn-cat-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          renderInputs();
+        });
+      });
+
+      renderInputs();
+
+      document.getElementById("qrForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = buildPayload();
+        if (!payload) {
+          window.FilenestCore.toast("Please fill required fields.", "error");
+          return;
+        }
+        try {
+          const QRCode = await window.FilenestCore.requireQRCode();
+          const size = Number(document.getElementById("qrSize").value) || 512;
+          const darkColor = document.getElementById("qrColor").value || "#111111";
+          const canvas = document.createElement("canvas");
+          await QRCode.toCanvas(canvas, payload, {
+            width: size,
+            margin: 2,
+            color: { dark: darkColor, light: "#ffffff" }
+          });
+          canvas.style.maxWidth = "100%";
+          canvas.style.height = "auto";
+          preview.innerHTML = "";
+          preview.appendChild(canvas);
+
+          const blob = await window.FilenestCore.canvasToBlob(canvas, "image/png");
+          const outName = `filenest-qr-${currentType.toLowerCase()}-${Date.now()}.png`;
+          await window.FilenestCore.presentOutputs([{ name: outName, blob }], { toolName: "QR Generator" });
+        } catch (err) {
+          window.FilenestCore.toast(err.message || "Failed to generate QR code.", "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

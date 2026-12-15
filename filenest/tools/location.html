@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-base-path="..">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Location - Filenest</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/filenest-core.js" defer></script>
+</head>
+<body>
+  <header class="app-shell">
+    <a class="brand" href="../home.html"><img class="brand-mark" src="../logo.png" alt=""><span>Filenest</span></a>
+    <div class="app-actions">
+      <a class="icon-link" href="../my-files.html" title="My Files"><span class="material-symbols-rounded">folder</span></a>
+      <a class="icon-link" href="../settings.html" title="Settings"><span class="material-symbols-rounded">settings</span></a>
+      <button class="icon-link theme-toggle" type="button" data-theme-toggle title="Toggle dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
+      <a class="icon-link" href="../android/download.html" title="Download Android App"><span class="material-symbols-rounded">download</span></a>
+    </div>
+  </header>
+
+  <main class="fn-tool-page">
+    <div class="fn-tool-topbar">
+      <div class="fn-tool-heading">
+        <a class="icon-link" href="../home.html" aria-label="Back to workspace"><span class="material-symbols-rounded">arrow_back</span></a>
+        <div>
+          <h1>Location</h1>
+          <p>View current GPS coordinates, accuracy, altitude, and address</p>
+        </div>
+      </div>
+      <span class="fn-tool-badge" style="background:#00BCD4;"><span class="material-symbols-rounded">my_location</span></span>
+    </div>
+
+    <div style="display:grid;gap:16px;">
+      <div class="fn-storage-card" id="locCard">
+        <div class="fn-grid-2">
+          <div><small style="color:var(--muted);">Latitude</small><div id="latVal" style="font-weight:700;">--</div></div>
+          <div><small style="color:var(--muted);">Longitude</small><div id="lngVal" style="font-weight:700;">--</div></div>
+          <div><small style="color:var(--muted);">Accuracy</small><div id="accVal" style="font-weight:700;">--</div></div>
+          <div><small style="color:var(--muted);">Altitude / Speed</small><div id="altVal" style="font-weight:700;">--</div></div>
+        </div>
+        <div>
+          <small style="color:var(--muted);">Approximate Address</small>
+          <div id="addrVal" style="font-weight:600;">Click "Get Location" to fetch coordinates.</div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready.</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="fetchLocBtn">
+            <span class="material-symbols-rounded">my_location</span>
+            Get Location
+          </button>
+          <button type="button" class="btn btn-secondary" id="copyLocBtn" disabled>Copy Coordinates</button>
+          <a class="btn btn-secondary" id="mapsLink" target="_blank" rel="noopener noreferrer" hidden>Open in Maps</a>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--muted);">
+        Note: Raw GNSS satellite constellation telemetry is only exposed to native Android apps (GnssStatus API); browser Geolocation provides coordinates, accuracy, altitude, and speed.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.FilenestCore.initShell({ showFab: true });
+      const status = document.getElementById("statusText");
+      const copyBtn = document.getElementById("copyLocBtn");
+      const mapsLink = document.getElementById("mapsLink");
+      let lastCoords = null;
+
+      document.getElementById("fetchLocBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          window.FilenestCore.toast("Geolocation is not supported in this browser.", "error");
+          return;
+        }
+        status.textContent = "Requesting location...";
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude, accuracy, altitude, speed } = pos.coords;
+          lastCoords = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          document.getElementById("latVal").textContent = latitude.toFixed(6);
+          document.getElementById("lngVal").textContent = longitude.toFixed(6);
+          document.getElementById("accVal").textContent = `±${Math.round(accuracy)} m`;
+          document.getElementById("altVal").textContent =
+            `${altitude !== null ? `${Math.round(altitude)} m` : "N/A"} / ${speed !== null ? `${(speed * 3.6).toFixed(1)} km/h` : "N/A"}`;
+
+          copyBtn.disabled = false;
+          mapsLink.hidden = false;
+          mapsLink.href = `https://maps.google.com/?q=${latitude},${longitude}`;
+          status.textContent = "Location updated.";
+
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+            if (res.ok) {
+              const data = await res.json();
+              document.getElementById("addrVal").textContent = data.display_name || "Address unavailable";
+            }
+          } catch {
+            document.getElementById("addrVal").textContent = "Could not reverse-geocode address.";
+          }
+        }, (err) => {
+          status.textContent = err.message || "Location permission denied.";
+          window.FilenestCore.toast(status.textContent, "error");
+        }, { enableHighAccuracy: true, timeout: 12000 });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!lastCoords) return;
+        try {
+          await navigator.clipboard.writeText(lastCoords);
+          window.FilenestCore.toast("Coordinates copied.", "success");
+        } catch {
+          window.FilenestCore.toast("Copy failed.", "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>
