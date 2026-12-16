@@ -133,10 +133,10 @@
 
   async function requireQRCode() {
     await loadLibrary("qrcode", [
-      "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js",
-      "https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js"
-    ], () => window.QRCode);
-    return window.QRCode;
+      url("lib/qrcode.min.js"),
+      "https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"
+    ], () => window.QRious);
+    return window.QRious;
   }
 
   async function requireJsQR() {

@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css">
   <script src="../theme.js"></script>
+  <script src="../lib/qrcode.min.js" defer></script>
   <script src="../js/storage.js" defer></script>
   <script src="../js/filenest-core.js" defer></script>
 </head>
@@ -220,14 +221,18 @@
           return;
         }
         try {
-          const QRCode = await window.FilenestCore.requireQRCode();
+          const QRiousLib = window.QRious || await window.FilenestCore.requireQRCode();
           const size = Number(document.getElementById("qrSize").value) || 512;
           const darkColor = document.getElementById("qrColor").value || "#111111";
           const canvas = document.createElement("canvas");
-          await QRCode.toCanvas(canvas, payload, {
-            width: size,
-            margin: 2,
-            color: { dark: darkColor, light: "#ffffff" }
+          new QRiousLib({
+            element: canvas,
+            value: payload,
+            size,
+            padding: Math.round(size * 0.06),
+            level: "M",
+            foreground: darkColor,
+            background: "#ffffff"
           });
           canvas.style.maxWidth = "100%";
           canvas.style.height = "auto";
