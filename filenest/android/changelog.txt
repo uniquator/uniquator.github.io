@@ -1,3 +1,0 @@
-Version 1.9 Changes
-* Added QR Page with Title, Subtitle and Description
-* Improved Storage Locationing and management
