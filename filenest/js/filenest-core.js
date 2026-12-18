@@ -390,6 +390,82 @@
     });
   }
 
+  const GITHUB_ICON_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>`;
+
+  function openGithubRepoModal() {
+    if (document.getElementById("fnGithubModal")) return;
+    const repos = [
+      {
+        name: "Filenest Android",
+        url: "https://github.com/uniquator/filenest-android"
+      },
+      {
+        name: "Filenest Web",
+        url: "https://github.com/uniquator/filenest"
+      }
+    ];
+
+    const overlay = document.createElement("div");
+    overlay.id = "fnGithubModal";
+    overlay.className = "fn-modal-backdrop";
+    overlay.innerHTML = `
+      <div class="fn-modal" role="dialog" aria-modal="true" aria-labelledby="fnGithubTitle">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="fn-tool-badge" style="background:#111111;color:#ffffff;width:44px;height:44px;">
+            ${GITHUB_ICON_SVG}
+          </span>
+          <div>
+            <h3 id="fnGithubTitle">GitHub Repositories</h3>
+            <p>Which repository do you want to visit?</p>
+          </div>
+        </div>
+        <div class="fn-github-repo-list">
+          ${repos.map((repo) => `
+            <a class="fn-github-repo-option" href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">
+              <span class="fn-github-repo-meta">
+                <span class="fn-github-repo-name">${escapeHtml(repo.name)}</span>
+                <span class="fn-github-repo-url">${escapeHtml(repo.url)}</span>
+              </span>
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            </a>
+          `).join("")}
+        </div>
+        <div class="fn-modal-actions">
+          <button type="button" class="btn btn-secondary" data-close>Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") close();
+    };
+    const close = () => {
+      document.removeEventListener("keydown", onKeyDown);
+      overlay.remove();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    overlay.querySelector("[data-close]").addEventListener("click", close);
+    overlay.querySelectorAll(".fn-github-repo-option").forEach((link) => {
+      link.addEventListener("click", close);
+    });
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) close();
+    });
+  }
+
+  function createGithubButton() {
+    const githubBtn = document.createElement("button");
+    githubBtn.type = "button";
+    githubBtn.className = "icon-link fn-github-btn";
+    githubBtn.title = "GitHub Repositories";
+    githubBtn.setAttribute("aria-label", "GitHub Repositories");
+    githubBtn.innerHTML = GITHUB_ICON_SVG;
+    githubBtn.addEventListener("click", openGithubRepoModal);
+    return githubBtn;
+  }
+
   function initMobileHamburger() {
     const header = document.querySelector(".app-shell, .topbar");
     if (!header || header.querySelector(".fn-hamburger-btn")) return;
@@ -405,6 +481,15 @@
     btn.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">menu</span>`;
 
     if (header.classList.contains("topbar")) {
+      const themeToggle = header.querySelector(".theme-toggle");
+      if (themeToggle && !header.querySelector(".fn-topbar-desktop-actions")) {
+        const desktopActions = document.createElement("div");
+        desktopActions.className = "fn-topbar-desktop-actions";
+        themeToggle.parentNode.insertBefore(desktopActions, themeToggle);
+        desktopActions.appendChild(createGithubButton());
+        desktopActions.appendChild(themeToggle);
+      }
+
       const mobileQuick = document.createElement("div");
       mobileQuick.className = "fn-topbar-mobile-actions";
       mobileQuick.innerHTML = `
@@ -412,6 +497,7 @@
         <a class="icon-link" href="${escapeHtml(url("my-files.html"))}" title="My Files" aria-label="My Files"><span class="material-symbols-rounded" aria-hidden="true">folder</span></a>
         <a class="icon-link" href="${escapeHtml(url("android/download.html"))}" title="Download Android App" aria-label="Download Android App"><span class="material-symbols-rounded" aria-hidden="true">download</span></a>
       `;
+      mobileQuick.appendChild(createGithubButton());
       mobileQuick.appendChild(btn);
       header.appendChild(mobileQuick);
     } else {
@@ -425,6 +511,7 @@
         qrLink.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">qr_code_scanner</span>`;
         actions.prepend(qrLink);
       }
+      actions.appendChild(createGithubButton());
       actions.appendChild(btn);
     }
 
@@ -510,6 +597,29 @@
       stack.appendChild(scanBtn);
       stack.appendChild(dlBtn);
       document.body.appendChild(stack);
+
+      const footer = document.querySelector("footer");
+      if (footer) {
+        const setFabHidden = (hidden) => {
+          stack.classList.toggle("fn-fab-stack-hidden", hidden);
+          stack.setAttribute("aria-hidden", hidden ? "true" : "false");
+        };
+
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries) => {
+            setFabHidden(entries.some((entry) => entry.isIntersecting));
+          }, { threshold: 0.01 });
+          observer.observe(footer);
+        } else {
+          const onScroll = () => {
+            const rect = footer.getBoundingClientRect();
+            setFabHidden(rect.top < window.innerHeight && rect.bottom > 0);
+          };
+          window.addEventListener("scroll", onScroll, { passive: true });
+          window.addEventListener("resize", onScroll, { passive: true });
+          onScroll();
+        }
+      }
     }
   }
 
@@ -530,6 +640,7 @@
     presentOutputs,
     isDesktopDevice,
     openCompassDesktopModal,
+    openGithubRepoModal,
     initShell
   };
 })();

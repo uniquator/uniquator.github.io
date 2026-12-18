@@ -69,6 +69,18 @@
           VirusTotal Report
         </a>
       </div>
+
+      <div id="desktopQrCard" hidden style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);">
+        <button type="button" id="desktopQrCanvasWrap" aria-label="Enlarge QR code" title="Click to enlarge QR code" style="width:140px;height:140px;flex-shrink:0;padding:0;background:#ffffff;border:1px solid var(--line);border-radius:10px;overflow:hidden;line-height:0;cursor:pointer;"></button>
+        <div style="min-width:0;flex:1 1 220px;">
+          <strong style="display:flex;align-items:center;gap:6px;font-size:15px;margin-bottom:4px;">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size:18px;">qr_code_2</span>
+            Scan on your Android phone
+          </strong>
+          <p style="margin:0 0 6px;color:var(--muted);font-size:13px;">Scan this QR code to open this download page directly on your phone. Click the QR code to enlarge.</p>
+          <code id="desktopQrUrl" style="font-size:12px;color:var(--muted);word-break:break-all;"></code>
+        </div>
+      </div>
     </section>
 
     <section class="fn-storage-card" style="margin-bottom:0;" aria-labelledby="changelogHeading">
@@ -142,6 +154,82 @@
     document.addEventListener("DOMContentLoaded", () => {
       if (window.FilenestCore) {
         window.FilenestCore.initShell({ showFab: false });
+
+        if (window.FilenestCore.isDesktopDevice()) {
+          const qrCard = document.getElementById("desktopQrCard");
+          const qrWrap = document.getElementById("desktopQrCanvasWrap");
+          const qrUrlEl = document.getElementById("desktopQrUrl");
+          const pageUrl = window.location.href;
+          if (qrCard && qrWrap) {
+            const openEnlargedQrModal = (QRiousLib) => {
+              if (document.getElementById("fnQrZoomModal")) return;
+              const overlay = document.createElement("div");
+              overlay.id = "fnQrZoomModal";
+              overlay.className = "fn-modal-backdrop";
+              overlay.innerHTML = `
+                <div class="fn-modal" role="dialog" aria-modal="true" aria-labelledby="fnQrZoomTitle" style="width:min(380px, 100%);text-align:center;">
+                  <h3 id="fnQrZoomTitle">Scan to Download Filenest</h3>
+                  <div id="fnQrZoomWrap" style="width:100%;max-width:300px;aspect-ratio:1/1;margin:0 auto;background:#ffffff;border:1px solid var(--line);border-radius:12px;overflow:hidden;line-height:0;"></div>
+                  <p style="word-break:break-all;font-size:12px;">${window.FilenestCore.escapeHtml(pageUrl)}</p>
+                  <div class="fn-modal-actions">
+                    <button type="button" class="btn btn-secondary" data-close>Close</button>
+                  </div>
+                </div>
+              `;
+              document.body.appendChild(overlay);
+
+              const zoomCanvas = document.createElement("canvas");
+              new QRiousLib({
+                element: zoomCanvas,
+                value: pageUrl,
+                size: 320,
+                level: "M",
+                foreground: "#111111",
+                background: "#ffffff"
+              });
+              zoomCanvas.style.width = "100%";
+              zoomCanvas.style.height = "100%";
+              zoomCanvas.style.display = "block";
+              zoomCanvas.setAttribute("aria-label", "Enlarged QR code for Filenest Android download page");
+              overlay.querySelector("#fnQrZoomWrap").appendChild(zoomCanvas);
+
+              const onKeyDown = (e) => {
+                if (e.key === "Escape") close();
+              };
+              const close = () => {
+                document.removeEventListener("keydown", onKeyDown);
+                overlay.remove();
+              };
+
+              document.addEventListener("keydown", onKeyDown);
+              overlay.querySelector("[data-close]").addEventListener("click", close);
+              overlay.addEventListener("click", (e) => {
+                if (e.target === overlay) close();
+              });
+            };
+
+            window.FilenestCore.requireQRCode().then((QRiousLib) => {
+              const canvas = document.createElement("canvas");
+              new QRiousLib({
+                element: canvas,
+                value: pageUrl,
+                size: 280,
+                level: "M",
+                foreground: "#111111",
+                background: "#ffffff"
+              });
+              canvas.style.width = "100%";
+              canvas.style.height = "100%";
+              canvas.style.display = "block";
+              canvas.setAttribute("aria-label", "QR code for Filenest Android download page");
+              qrWrap.innerHTML = "";
+              qrWrap.appendChild(canvas);
+              qrWrap.addEventListener("click", () => openEnlargedQrModal(QRiousLib));
+              if (qrUrlEl) qrUrlEl.textContent = pageUrl;
+              qrCard.hidden = false;
+            }).catch(() => {});
+          }
+        }
       }
 
       async function fetchWithFallback(localUrl, remoteUrl) {

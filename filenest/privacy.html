@@ -88,5 +88,11 @@
     </nav>
   </footer>
   <script src="theme.js"></script>
+  <script src="js/filenest-core.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.FilenestCore) window.FilenestCore.initShell({ showFab: false });
+    });
+  </script>
 </body>
 </html>

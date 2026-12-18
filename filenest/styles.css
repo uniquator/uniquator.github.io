@@ -1834,6 +1834,13 @@ body.no-tool-selected .tool-icon {
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fn-fab-stack.fn-fab-stack-hidden {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
 }
 
 .fn-fab-stack .fn-fab {
@@ -1850,6 +1857,68 @@ body.no-tool-selected .tool-icon {
 .fn-hamburger-btn,
 .fn-topbar-mobile-actions {
   display: none;
+}
+
+.fn-topbar-desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fn-github-btn {
+  cursor: pointer;
+  padding: 0;
+}
+
+.fn-github-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.fn-github-repo-list {
+  display: grid;
+  gap: 10px;
+}
+
+.fn-github-repo-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.fn-github-repo-option:hover,
+.fn-github-repo-option:focus-visible {
+  border-color: var(--strong-line);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.fn-github-repo-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fn-github-repo-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.fn-github-repo-url {
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
 }
 
 .fn-mobile-drawer {
@@ -1912,12 +1981,13 @@ body.no-tool-selected .tool-icon {
     gap: 6px;
   }
 
-  .app-actions > :not(a[href*="qr-scanner.html"]):not(a[href*="my-files.html"]):not(a[href*="download.html"]):not(.fn-hamburger-btn) {
+  .app-actions > :not(a[href*="qr-scanner.html"]):not(a[href*="my-files.html"]):not(a[href*="download.html"]):not(.fn-github-btn):not(.fn-hamburger-btn) {
     display: none !important;
   }
 
   .topbar .topnav,
-  .topbar .theme-toggle {
+  .topbar .theme-toggle,
+  .topbar .fn-topbar-desktop-actions {
     display: none !important;
   }
 
